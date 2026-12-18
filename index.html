@@ -453,6 +453,15 @@ details p{margin:0 0 16px;color:var(--mute)}
 #mapSlot a,#mapSlot .mapmyvisitors-map-control{width:100%!important;max-width:100%}
 #mapSlot .mapmyvisitors-map,#mapSlot .mapmyvisitors-map-container{max-width:100%}
 .mapph[hidden]{display:none}
+.mapbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 18px;border-bottom:1px solid #1f3328;color:#cfd6d2;font-size:13px;position:relative;z-index:1}
+.live{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:#00a862;position:relative}
+.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#00a862;animation:pulse 2s ease-out infinite}
+.lg{display:flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%}
+.mcount{margin-left:auto;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+#mapSlot .mapmyvisitors-visitors,#mapSlot .mapmyvisitors-date{display:none!important}
+#mapSlot img{max-width:100%;height:auto;display:block;margin:0 auto}
+#mapSlot{min-height:clamp(220px,42vw,460px)}
 .mapph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#cfd6d2;background:radial-gradient(circle at 1px 1px,#1d3328 1px,transparent 0) 0 0/18px 18px,#0b0b10}
 .mapph b{display:block;color:#fff;font:600 20px "Space Grotesk",sans-serif;margin-bottom:6px}
 .mapph p{margin:0 auto;max-width:44ch;font-size:15px}
@@ -464,11 +473,11 @@ details p{margin:0 0 16px;color:var(--mute)}
 <section class="vis" id="visitors"><div class="w">
   <div class="head" data-r><div><h2>Visitor map &amp; stats</h2><p class="lead" style="margin:0">Where people are checking their cases from, live. Green dots are recent visits.</p></div><a class="btn" id="statsLink" href="https://mapmyvisitors.com/web/1ca50" target="_blank" rel="noopener">Full stats</a></div>
   <div class="map" data-r>
+    <div class="mapbar"><span class="live"><i></i>Live</span><span class="lg"><i style="background:#00a862"></i>Earlier visits</span><span class="lg"><i style="background:#7ce3b1"></i>New visits</span><span class="mcount" id="mcount"></span></div>
     <div id="mapSlot">
-      <script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d=kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI&cl=ffffff&w=a"></script>
       <noscript><a href="https://mapmyvisitors.com/web/1ca50" title="Visit tracker"><img src="https://mapmyvisitors.com/map.png?d=kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI&cl=ffffff" alt="Visitor map"></a></noscript>
     </div>
-    <div class="mapph" id="mapph"><div><b>Live visitor map</b><p>The map and total pageviews show here once the site is live on its own address.</p></div></div>
+    <div class="mapph" id="mapph"><div><b>Loading the live map…</b><p id="mapmsg">Visitor locations appear here in a moment.</p></div></div>
   </div>
   <div class="vnote" data-rs>
     <div><b>Anonymous</b><span>The map shows rough city locations only, never names or case details.</span></div>
@@ -794,8 +803,17 @@ const ctab=()=>{const q=$('csearch').value.trim().toLowerCase(),all=Object.entri
   $('ccount').textContent=`Showing ${shown.length} of ${all.length}${q?' matching':''} codes`;$('call').hidden=!!q||all.length<=12;$('call').textContent=call?'Show fewer':'Show all '+all.length+' codes';
   $('ctab').innerHTML=shown.map(([k,[n,t,c]])=>`<tr><td data-l="Code"><code>${k}</code></td><td data-l="Meaning"><b>${esc(n)}</b></td><td data-l="Stage"><span class="tag" style="--c:${CAT[c][1]}">${CAT[c][0]}</span></td><td data-l="What it tells you">${esc(t)}</td></tr>`).join('')||'<tr><td colspan="4" class="none">No code matches that search.</td></tr>'};
 $('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('codes').scrollIntoView()};ctab();
-{const slot=$('mapSlot'),ph=$('mapph'),done=()=>{const a=slot.querySelector('a[href*="mapmyvisitors.com/web/"]');if(a){ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');return true}};
-  if(!done()){const mo=new MutationObserver(()=>{if(done())mo.disconnect()});mo.observe(slot,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),15000)}}
+{const slot=$('mapSlot'),ph=$('mapph'),ID='kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI',
+  SRC='https://mapmyvisitors.com/map.js?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=e9f5ee&w=a';
+  const done=()=>{const a=slot.querySelector('a[href*="mapmyvisitors.com/web/"]');if(!a)return false;ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');
+    const v=slot.querySelector('.mapmyvisitors-visitors');if(v&&v.textContent.trim())$('mcount').textContent=v.textContent.trim().split('\n')[0];return true};
+  const fallback=()=>{if(done())return;slot.querySelector('#mapmyvisitors')?.remove();
+    const img=new Image();img.alt='Visitor map';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b';
+    img.onload=()=>{slot.append(img);ph.hidden=true};
+    img.onerror=()=>{$('mapmsg').textContent='Your browser blocked the map, often an ad blocker. Open Full stats to see visitor numbers.';ph.querySelector('b').textContent='Map unavailable here'}};
+  const load=()=>{if(slot.querySelector('#mapmyvisitors'))return;const sc=document.createElement('script');sc.id='mapmyvisitors';sc.async=true;sc.src=SRC;sc.onerror=fallback;slot.append(sc);
+    const mo=new MutationObserver(()=>{if(done())mo.disconnect()});mo.observe(slot,{childList:true,subtree:true});setTimeout(()=>{mo.disconnect();if(!done())fallback()},12000)};
+  if(document.readyState==='complete')setTimeout(load,300);else addEventListener('load',()=>setTimeout(load,300),{once:true})}
 {const tick=()=>{$('clock').textContent=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date())};tick();setInterval(tick,15000);$('tz').addEventListener('change',tick)}
 {let th='auto';try{th=localStorage.getItem('cl-theme')||'auto'}catch{}
   const set=t=>{th=t;const el=document.documentElement;const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important}';document.head.append(st);if(t==='auto')delete el.dataset.theme;else el.dataset.theme=t;[...$('theme').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{localStorage.setItem('cl-theme',t)}catch{};void document.body.offsetHeight;requestAnimationFrame(()=>requestAnimationFrame(()=>st.remove()))};
