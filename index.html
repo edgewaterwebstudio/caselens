@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CaseLens I-485 analyzer</title>
+<meta name="claude:search" content="CaseLens is a professional, animated landing site and free I-485 case analyzer. Visitors read about its features and privacy, then paste their USCIS case JSON to get a status verdict, stage tracker, plain-English event timeline, next step, what changed since last check, and a live visitor map. Clean white and signal-green design with a hero product preview, feature cards, dark privacy section and green call-to-action band, like a modern SaaS homepage or green card case status tracker.">
+<meta name="description" content="Free, private I-485 case analyzer. Paste your USCIS case JSON and get a plain-English timeline, stage tracker and status summary. Runs entirely in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CaseLens: free I-485 case timeline analyzer">
+<meta property="og:description" content="Paste your USCIS case data and see every event code explained, a progress tracker and what comes next. Private, free, no sign-up.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07130d" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="CaseLens">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='13' cy='13' r='10' fill='none' stroke='%2300a862' stroke-width='3'/%3E%3Cpath d='M8 13.5l3.2 3.2L18.5 9.5' fill='none' stroke='%2300a862' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20.5 20.5l6 6' stroke='%230b0b10' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "CaseLens", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free, private I-485 case timeline analyzer that explains USCIS event codes in plain English."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is CaseLens free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free with no sign-up."}}, {"@type": "Question", "name": "Is my case data sent anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your case data is read inside your own browser and never uploaded."}}, {"@type": "Question", "name": "How do I get my USCIS case JSON?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in to your USCIS online account, open the case data address with your receipt number, copy everything and paste it into CaseLens."}}, {"@type": "Question", "name": "What does FTA0 mean on my I-485?", "acceptedAnswer": {"@type": "Answer", "text": "FTA0 means background check results came back to USCIS. It is a routine step before an officer reviews the case."}}, {"@type": "Question", "name": "Is CaseLens affiliated with USCIS?", "acceptedAnswer": {"@type": "Answer", "text": "No. CaseLens is an independent, unofficial tool and is not legal advice."}}]}]}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mute:light-dark(#5b5f6b,#9fb3a8);--line:light-dark(#e4e7ea,#1d3328);--card:light-dark(#fff,#0c1d14);--mist:light-dark(#eafaf2,#0f2a1d);--g:#00a862;--gd:light-dark(#00804b,#3fd68f);--red:light-dark(#c62828,#ff7b72);--amb:light-dark(#a15c00,#f0b454)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+a{color:var(--gd)}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button.pri{background:var(--g);border-color:var(--g);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('m');setTimeout(()=>{if(!window.__M)document.documentElement.classList.remove('m')},1800)}</script>
+</head>
+<body>
+<style>
+.m [data-r],.m [data-rs]>*{opacity:0}
+button,.btn{transition:scale .15s ease-out,background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
+button:not(:disabled):active,.btn:active{scale:.96}
+button:hover,.btn:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+button.pri:hover,.btn.pri:hover{background:#00955a;border-color:#00955a}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.lg{min-height:52px;padding:0 24px;font-size:16px;border-radius:12px}
+.t2{font-size:clamp(30px,4vw,46px);margin-bottom:12px}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 28px;font-size:17px}
+#prog{position:fixed;inset:0 0 auto 0;height:3px;background:var(--g);transform-origin:0 50%;transform:scaleX(0);z-index:30}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(16px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+</style>
+<div id="prog" aria-hidden="true"></div>
+<a id="mcta" class="btn pri lg" href="#analyzer" aria-hidden="true" tabindex="-1">Analyze my case</a>
+
+<style>
+nav{padding-top:env(safe-area-inset-top);position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+nav.sc{border-bottom-color:var(--line);box-shadow:0 10px 30px -18px rgba(0,0,0,.25)}
+nav .w{display:flex;align-items:center;gap:22px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:600 21px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo svg{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.logo:hover svg{transform:rotate(-12deg) scale(1.08)}
+nav .links{display:flex;gap:4px}
+nav .links a{color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;padding:10px 12px;border-radius:8px;transition:color .2s,background-color .2s}
+nav .links a:hover{color:var(--ink);background:var(--mist)}
+#menu{display:none;padding:0 12px}
+@media(max-width:860px){
+  nav .links{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 16px}
+  nav .links.open{display:flex;animation:rise .25s ease}
+  #menu{display:inline-flex}
+  nav .cta{display:none}
+}
+</style>
+<nav id="nav"><div class="w">
+  <a class="logo" href="#top"><svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="#00a862" stroke-width="3"/><path d="M8 13.5l3.2 3.2L18.5 9.5" fill="none" stroke="#00a862" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 20.5l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>CaseLens</a>
+  <div class="links" id="links"><a href="#features">Features</a><a href="#analyzer">Analyzer</a><a href="#get-json">Get your data</a><a href="#codes">Event codes</a><a href="#faq">FAQ</a><a href="#visitors">Visitors</a></div>
+  <a class="btn pri cta" href="#analyzer">Analyze my case</a>
+  <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></nav>
+
+<style>
+.hero{padding:48px 0 64px;overflow:hidden}
+.hg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:940px){.hg{grid-template-columns:minmax(0,1fr);gap:36px}}
+.hl>*{animation:rise .8s cubic-bezier(.22,1,.36,1) both}
+.hl>:nth-child(2){animation-delay:.08s}.hl>:nth-child(3){animation-delay:.16s}.hl>:nth-child(4){animation-delay:.24s}
+.hero h1{font-size:clamp(38px,5.6vw,64px);line-height:1.02;letter-spacing:-.02em}
+.hero h1 span{color:var(--gd)}
+.sub{color:var(--mute);font-size:clamp(17px,1.6vw,19px);max-width:52ch;margin:18px 0 28px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;font-size:14px;font-weight:500}
+.trust span{display:flex;align-items:center;gap:8px}
+.trust svg{flex:none}
+.hv{position:relative;background:var(--g);border-radius:28px;padding:76px 28px;min-height:480px;display:grid;place-items:center;overflow:hidden;animation:pop .9s cubic-bezier(.22,1,.36,1) .1s both}
+.hv::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.22) 1.2px,transparent 0) 0 0/22px 22px}
+.hv::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-140px;top:-160px;background:rgba(255,255,255,.12)}
+.mock{position:relative;z-index:1;width:min(100%,380px);background:#fff;color:#0b0b10;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,40,20,.55);overflow:hidden;animation:pop .9s cubic-bezier(.22,1,.36,1) .35s both}
+.mtop{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid #eef0f2;font-size:12px;color:#6b7280}
+.mtop i{width:9px;height:9px;border-radius:50%;background:#e4e7ea}.mtop span{margin-left:auto}
+.mv{background:#00a862;color:#fff;margin:14px;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.mv small{font-size:12px;opacity:.9}.mv b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif;margin-top:4px}
+.mv .cnt{font:600 40px/1 "Space Grotesk",sans-serif;text-align:right;font-variant-numeric:tabular-nums}.mv .cnt small{display:block;font:500 11px Inter,sans-serif;margin-top:4px}
+.mp{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 14px 6px}
+.mp i{height:6px;border-radius:3px;background:#e4e7ea;overflow:hidden;position:relative}
+.mp i::after{content:"";position:absolute;inset:0;background:#00a862;transform-origin:left;animation:grow .5s ease both}
+.mp i:nth-child(1)::after{animation-delay:.9s}.mp i:nth-child(2)::after{animation-delay:1.05s}.mp i:nth-child(3)::after{animation-delay:1.2s}.mp i:nth-child(4)::after{animation-delay:1.35s}.mp i:nth-child(5)::after{animation-delay:1.5s}
+.mp i:nth-child(6)::after{animation:grow .5s ease 1.65s both;right:50%}
+.ml{display:flex;justify-content:space-between;margin:0 14px 10px;font-size:11px;color:#6b7280}
+.mt{list-style:none;margin:0;padding:6px 14px 16px}
+.mt li{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #f0f2f4;animation:rise .5s ease both}
+.mt li:nth-child(1){animation-delay:1.8s}.mt li:nth-child(2){animation-delay:1.95s}.mt li:nth-child(3){animation-delay:2.1s}
+.mt em{width:12px;height:12px;border-radius:50%;border:3px solid #00a862;flex:none}
+.mt li:first-child em{background:#00a862;position:relative}
+.mt li:first-child em::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:#00a862;opacity:0;animation:pulse 1.8s ease-out 2.4s infinite}
+.mt b{display:block;font-size:14px}.mt span{font-size:12px;color:#6b7280}
+.mt .nw{margin-left:auto;font:600 10px Inter,sans-serif;background:#00a862;color:#fff;padding:3px 8px;border-radius:999px}
+.fl{position:absolute;z-index:2;background:#fff;color:#0b0b10;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 16px 34px -14px rgba(0,40,20,.5)}
+.fl span{font-weight:500;color:#6b7280}
+.fl{will-change:transform}
+.f1{left:22px;bottom:18px;animation:pop .7s ease 2.4s both,floaty 6s ease-in-out 3.2s infinite}
+.f2{right:22px;top:18px;animation:pop .7s ease 2.6s both,floaty 7s ease-in-out 3.4s infinite}
+.ex{position:absolute;left:16px;top:14px;z-index:2;font-size:12px;color:rgba(255,255,255,.85)}
+@media(max-width:520px){.f1,.f2{display:none}.hv{min-height:0;padding:40px 16px}}
+</style>
+<header class="hero" id="top"><div class="w hg">
+  <div class="hl">
+    <h1>Know exactly where your <span>green card case</span> stands</h1>
+    <p class="sub">Paste the data from your USCIS online account. CaseLens turns cryptic event codes into a clear timeline, shows how far along you are, and tells you what usually happens next.</p>
+    <div class="ctas"><a class="btn pri lg" href="#analyzer">Analyze my case, free</a><a class="btn lg" href="#get-json">How to get your data</a></div>
+    <div class="trust">
+      <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Runs only in your browser</span>
+      <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Free, no sign-up</span>
+      <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Nothing uploaded</span>
+    </div>
+  </div>
+  <div class="hv" aria-hidden="true">
+    <span class="ex" style="top:auto;bottom:22px;left:auto;right:24px">Example case</span>
+    <div class="mock">
+      <div class="mtop"><i></i><i></i><i></i><span>CaseLens</span></div>
+      <div class="mv"><div><small>I-485 · IOE09•••••••</small><b>Approved</b></div><div class="cnt"><span id="heroDays">263</span><small>days to decision</small></div></div>
+      <div class="mp"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="ml"><span>Received</span><span>Decision</span><span>Card</span></div>
+      <ul class="mt">
+        <li><em></em><div><b>Card ordered</b><span>LAA · Nov 21</span></div><span class="nw">New</span></li>
+        <li><em></em><div><b>Approved</b><span>DA · Nov 20</span></div><span class="nw">New</span></li>
+        <li><em></em><div><b>Background checks refreshed</b><span>FTA1 · Nov 18</span></div></li>
+      </ul>
+    </div>
+    <div class="fl f1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>3 new events <span>since last check</span></div>
+    <div class="fl f2">Next <span>Card mailed (LEA)</span></div>
+  </div>
+</div></header>
+
+<style>
+.feat{padding:80px 0;background:var(--mist)}
+.fx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:stretch}
+@media(max-width:900px){.fx{grid-template-columns:minmax(0,1fr)}}
+.tr{background:#0b0b10;color:#e9f5ee;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.tr h3{font-size:clamp(24px,2.6vw,32px);color:#fff}
+.tr p{margin:0;color:#a9b8b0;max-width:46ch}
+.trl{list-style:none;margin:auto 0 0;padding:0;display:grid;gap:8px}
+.trl li{display:grid;grid-template-columns:64px 28px minmax(0,1fr);align-items:center;background:#121c17;border:1px solid #1f3328;border-radius:12px;padding:12px 14px;font-size:15px}
+.trl code{font:600 14px ui-monospace,Menlo,monospace;color:#7ce3b1}
+.trl svg{color:#4b6157}
+.trl b{font-weight:500;color:#fff}
+.trl li:last-child{background:#00a862;border-color:#00a862}.trl li:last-child code,.trl li:last-child b,.trl li:last-child svg{color:#fff}
+.fl2{list-style:none;margin:0;padding:0;display:grid}
+.fl2 li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 16px;padding:18px 0;border-bottom:1px solid color-mix(in srgb,var(--g) 22%,transparent)}
+.fl2 li:first-child{padding-top:4px}.fl2 li:last-child{border-bottom:0}
+.fl2 .ic{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center;grid-row:span 2}
+.fl2 b{font:600 18px "Space Grotesk",sans-serif;align-self:end}
+.fl2 span{color:var(--mute);font-size:15px}
+@media(max-width:600px){.feat{padding:48px 0}.tr{padding:20px}.trl li{grid-template-columns:54px 22px minmax(0,1fr);padding:11px 12px;font-size:14px}.fl2 li{padding:14px 0}.fl2 b{font-size:17px}.fl2 span{font-size:14px}}
+</style>
+<section class="feat" id="features"><div class="w">
+  <h2 class="t2" data-r>Everything your USCIS account doesn't tell you</h2>
+  <p class="lead" data-r>Your online account shows one line of status. The data behind it has every step USCIS has taken. CaseLens reads all of it for you.</p>
+  <div class="fx">
+    <div class="tr" data-r>
+      <h3>Every code, in plain English</h3>
+      <p>Your case data is full of short codes. CaseLens turns each one into a sentence, with the date in your time zone.</p>
+      <ul class="trl" id="trl" data-rs><li><code>FSA0</code><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>Background checks requested</b></li><li><code>FTA0</code><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>Background check results in</b></li><li><code>FT0</code><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>Officer review started</b></li><li><code>DA</code><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>Approved</b></li><li><code>LAA</code><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>Card ordered</b></li></ul>
+    </div>
+    <ul class="fl2" data-rs><li><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-5M12 20V9M19 20V4"/></svg></div><b>Six-stage progress</b><span>See at a glance whether you're at biometrics, background checks, interview, decision or card.</span></li><li><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><b>What changed</b><span>Paste again next week and new events are tagged at the top, so you never miss an update.</span></li><li><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><b>What comes next</b><span>A clear next step for your exact stage, from biometrics to card in the mail.</span></li><li><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><b>Private by design</b><span>Read in your browser. No account, no upload, no database of your case.</span></li><li><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></div><b>One-tap summary</b><span>Copy a clean recap to send to your attorney, spouse or employer.</span></li></ul>
+  </div>
+</div></section>
+
+<style>
+.ah{padding:72px 0 8px}
+</style>
+<section class="ah" id="analyzer"><div class="w">
+  <h2 class="t2" data-r>Analyze your case</h2>
+  <p class="lead" data-r style="margin-bottom:8px">Open your case data, paste it in, and get the full picture in seconds. A sample case is loaded so you can look around first.</p>
+</div></section>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;padding-bottom:40px;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:20px}
+.in{display:grid;gap:16px;position:sticky;top:84px}
+@media(max-width:900px){.in{position:static}}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--mute);font-size:14px}
+.drop.on,.drop:hover{border-color:var(--g);background:var(--mist);color:var(--ink)}
+.drop strong{color:var(--ink);display:block;font-size:15px}
+textarea{min-height:130px;font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.fetch{display:flex;gap:8px}.fetch input{text-transform:uppercase;letter-spacing:.02em}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.err{display:none;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+.err.show{display:block}
+.sample{font-size:13px;color:var(--mute);margin:0 0 10px}
+.chg{background:var(--mist);border:1px solid color-mix(in srgb,var(--g) 35%,transparent);border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chg[hidden]{display:none}.chg.same{background:var(--card);border-color:var(--line)}
+.chg b{font:600 18px "Space Grotesk",sans-serif;display:block}.chg span{color:var(--mute);font-size:14px}
+.chg button{min-height:40px;font-size:14px}
+</style>
+<style>
+.bar{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:22px}
+.bar .w{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;min-height:64px;padding-block:10px}
+.tzp{display:flex;align-items:center;gap:10px;flex:1 1 300px;max-width:440px}
+.tzp label{margin:0;white-space:nowrap;font-size:14px;flex:none}
+.tzp select{min-height:44px}
+.clk{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.clk b{color:var(--ink);font:600 16px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.theme{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.theme button{min-height:38px;border:0;border-radius:9px;padding:0 12px;font-size:14px;background:transparent;color:var(--mute)}
+.theme button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:640px){.theme{margin-left:0}}
+</style>
+<div class="bar" role="toolbar" data-r aria-label="Display settings"><div class="w">
+  <div class="tzp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#00a862" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3.2 3 16.8 0 20M12 2c-3 3.2-3 16.8 0 20"/></svg><label for="tz">Time zone</label><select id="tz"></select></div>
+  <div class="clk"><span>Now</span><b id="clock"></b></div>
+  <div class="theme" id="theme"><button data-t="auto" aria-pressed="true">Auto</button><button data-t="light" aria-pressed="false">Light</button><button data-t="dark" aria-pressed="false">Dark</button></div>
+</div></div>
+<main class="w app" id="app">
+<section class="panel in" aria-label="Load case data">
+  <div>
+    <label for="rcpt">1. Open your case data</label>
+    <div class="fetch"><input id="rcpt" placeholder="IOE0912345678" autocomplete="off" maxlength="13"><a class="btn" id="openApi" href="https://my.uscis.gov/account/case-service/api/cases/" target="_blank" rel="noopener">Open</a></div>
+    <p class="hint">Sign in at myaccount.uscis.gov first, in the same browser. The link opens your raw case data; copy all of it.</p>
+  </div>
+  <div>
+    <label for="json">2. Paste it here, or drop the file</label>
+    <div class="drop" id="drop" tabindex="0" role="button"><strong>Choose a .json file</strong>or drag it onto this box</div>
+    <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+    <textarea id="json" spellcheck="false" style="margin-top:10px" placeholder='{"data":{"receiptNumber":"IOE…","events":[…]}}'></textarea>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="row"><button class="pri" id="go">Analyze case</button><button id="clear">Clear</button></div>
+  <button id="demo" style="justify-content:center">Load sample case</button>
+</section>
+
+<style>
+.verdict{background:var(--g);color:#fff;border-radius:16px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:end}
+.verdict.red{background:var(--red)}.verdict.amb{background:#b86e00}.verdict.gray{background:#3f4a45}
+.verdict small{font-size:14px;opacity:.9;font-weight:500}
+.verdict h2{font-size:clamp(28px,4vw,44px);margin:6px 0 8px}
+.verdict p{margin:0;max-width:56ch;opacity:.95}
+.big{text-align:right}.big b{font:600 clamp(44px,7vw,76px)/1 "Space Grotesk",sans-serif;display:block;font-variant-numeric:tabular-nums}
+.big span{font-size:14px;opacity:.9}
+@media(max-width:560px){.verdict{grid-template-columns:minmax(0,1fr)}.big{text-align:left}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0}
+.figs div{padding:14px 12px;border-left:1px solid var(--line)}.figs div:first-child{border-left:0;padding-left:0}
+.figs b{font:600 26px "Space Grotesk",sans-serif;display:block;overflow-wrap:anywhere}
+.figs span{font-size:13px;color:var(--mute)}
+@media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<section id="out" aria-live="polite">
+  <p class="sample" id="sampleTag">Showing a made-up sample case. Paste your own data to replace it.</p>
+  <div class="chg" id="chg" hidden><div><b id="chgT"></b><span id="chgS"></span></div><button id="forget">Forget this case</button></div>
+  <div class="verdict" id="verdict"><div><small id="vKicker"></small><h2 id="vTitle"></h2><p id="vText"></p></div><div class="big"><b id="vDays"></b><span id="vDaysL"></span></div></div>
+  <div class="figs" id="figs"></div>
+<style>.next{display:flex;gap:14px;align-items:flex-start;background:var(--mist);border-radius:14px;padding:16px 18px;margin:-4px 0 26px}.next svg{flex:none;margin-top:2px}.next b{display:block;font:600 17px "Space Grotesk",sans-serif}.next span{color:var(--mute);font-size:15px}</style>
+  <div class="next"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#00a862"/><path d="M9 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>What usually comes next</b><span id="nextTxt"></span></div></div>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:26px}
+.st{padding-top:12px;border-top:6px solid var(--line);font-size:14px}
+.st b{display:block;font-weight:600}.st span{color:var(--mute);font-size:13px}
+.st.done{border-color:var(--g)}.st.now{border-color:var(--g);border-top-style:dashed}
+.st.skip{border-color:var(--line)}.st.bad{border-color:var(--red)}
+@media(max-width:640px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}}
+</style>
+  <h3 style="font-size:22px;margin-bottom:12px">Progress</h3>
+  <div class="steps" id="steps"></div>
+
+
+<style>
+.tlh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:0 12px;font-size:13px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.ev{position:relative;padding:0 0 18px 36px}
+.ev::before{content:"";position:absolute;left:4px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--c,var(--g))}
+.ev .d{font-size:13px;color:var(--mute)}
+.ev h4{margin:2px 0 2px;font:600 17px "Space Grotesk",sans-serif;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ev h4 code{font:600 12px ui-monospace,monospace;background:var(--mist);color:var(--gd);padding:2px 7px;border-radius:6px}
+.ev p{margin:0;color:var(--mute);font-size:15px;max-width:68ch}
+.gap{font-size:13px;color:var(--mute);padding:0 0 16px 36px;margin-top:-6px;display:flex;align-items:center;gap:8px}
+.gap::before{content:"";width:14px;border-top:2px dotted var(--line)}
+.gap b{color:var(--ink)}
+.new{font:600 11px Inter,sans-serif;background:var(--g);color:#fff;padding:3px 8px;border-radius:999px}
+.ev.isnew::before{background:var(--g)}
+.none{color:var(--mute);padding:10px 0}
+</style>
+  <div class="tlh"><h3 style="font-size:22px">Timeline</h3><div class="row" style="flex:0 1 auto"><button id="order">Newest first</button><button id="copy">Copy summary</button></div></div>
+  <div class="chips" id="chips" style="margin-bottom:16px"></div>
+  <ol class="tl" id="tl"></ol>
+
+<style>
+.notices{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.nt{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.nt b{display:block;font-family:"Space Grotesk",sans-serif}.nt span{font-size:13px;color:var(--mute);display:block}
+.sum{background:var(--mist);border-radius:12px;padding:16px;margin-top:22px;font-size:15px;white-space:pre-wrap}
+</style>
+  <h3 style="font-size:22px;margin-top:10px">Notices</h3>
+  <div class="notices" id="notices"></div>
+  <h3 style="font-size:22px;margin-top:26px">Plain-English summary</h3>
+  <div class="sum" id="sum"></div>
+</section>
+</main>
+<style>
+.steps .st{border-top:0!important;position:relative;padding-top:16px}
+.st i{position:absolute;top:0;left:0;right:0;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.st u{position:absolute;inset:0;background:var(--g);transform-origin:0 50%}
+.st.bad u{background:var(--red)}
+.st.now u{background:repeating-linear-gradient(90deg,var(--g) 0 10px,color-mix(in srgb,var(--g) 45%,transparent) 10px 16px)}
+.nt{transition:translate .2s ease-out,box-shadow .2s ease-out}
+.nt:hover{translate:0 -3px;box-shadow:0 16px 30px -20px rgba(0,0,0,.35)}
+.drop{transition:border-color .15s ease-out,background-color .15s ease-out}
+.chips button{transition:background-color .15s ease-out,color .15s ease-out,border-color .15s ease-out,scale .15s ease-out}
+</style>
+<style>
+.band{background:var(--mist);padding:56px 0}
+.band h2,.sec h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 26px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.how li{list-style:none;background:var(--bg);border-radius:14px;padding:18px;counter-increment:s;transition:translate .25s ease-out,box-shadow .25s ease-out}
+.how li:hover{translate:0 -4px;box-shadow:0 20px 36px -24px rgba(0,60,30,.35)}
+.how li::before{content:counter(s);font:600 34px "Space Grotesk",sans-serif;color:var(--g);display:block;margin-bottom:6px}
+.how b{display:block;margin-bottom:4px}.how span{color:var(--mute);font-size:15px}
+@media(max-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.how{grid-template-columns:minmax(0,1fr)}}
+.url{margin-top:18px;background:var(--bg);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.url code{flex:1 1 260px}
+</style>
+<section class="band" id="get-json"><div class="w">
+  <h2 data-r>Getting your case data takes a minute</h2>
+  <p class="lead" data-r>USCIS shows the same data behind your online account as raw JSON. Browsers block other sites from reading it directly, so you copy it over yourself, which also means it never touches a server.</p>
+  <ol class="how" style="padding:0;margin:0" data-rs>
+    <li><b>Sign in to USCIS</b><span>Log in at myaccount.uscis.gov in this browser.</span></li>
+    <li><b>Open the data link</b><span>Type your receipt number above and press Open, or use the address below.</span></li>
+    <li><b>Copy everything</b><span>Select all (Ctrl+A or Cmd+A) and copy. On a phone, long-press and choose Select all.</span></li>
+    <li><b>Paste and analyze</b><span>Paste into the box above and press Analyze case.</span></li>
+  </ol>
+  <div class="url" data-r><code id="urlTxt">https://my.uscis.gov/account/case-service/api/cases/IOE0912345678</code><button id="copyUrl">Copy address</button></div>
+</div></section>
+
+
+<style>
+.priv{background:#0b0b10;color:#e9f5ee;padding:80px 0}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr)}}
+.priv .lead{color:#a9b8b0}
+.pl{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.pl li{display:flex;gap:12px;align-items:flex-start}.pl svg{flex:none;margin-top:3px}
+.pl b{display:block;color:#fff}.pl span{color:#a9b8b0;font-size:15px}
+.pd{display:grid;gap:14px;justify-items:center}
+.node{width:min(100%,360px);border-radius:16px;padding:18px 20px;background:#111a15;border:1px solid #1f3328;display:flex;gap:14px;align-items:center}
+.node b{display:block;color:#fff;font-family:"Space Grotesk",sans-serif}.node span{font-size:13px;color:#8fa79a}
+.node.me{background:#00a862;border-color:#00a862}.node.me span{color:#e6fff2}
+.node.off{opacity:.55;border-style:dashed}
+.lnk{width:2px;height:34px;background:#1f3328;position:relative}
+.lnk:not(.x){overflow:hidden}
+.lnk:not(.x)::before{content:"";position:absolute;inset:0;background:#00a862;transform-origin:top}
+.m .lnk:not(.x)::before{transform:scaleY(0)}
+.m .lnk.go::before{transform:none;transition:transform .8s ease-out}
+.lnk.x{background:repeating-linear-gradient(#3a4a42 0 4px,transparent 4px 8px)}
+.lnk.x::after{content:"×";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#c62828;color:#fff;display:grid;place-items:center;font:700 16px/1 Inter,sans-serif}
+</style>
+<section class="priv" id="privacy"><div class="w pg">
+  <div>
+    <h2 class="t2" data-r>Your case never leaves your device</h2>
+    <p class="lead" data-r>CaseLens never asks for your password and has no server to send your case to. The analysis happens on your phone or computer, and the page has nowhere to send your case.</p>
+    <ul class="pl" data-rs>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>No account, no login</b><span>You never give CaseLens your USCIS password.</span></div></li>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>No upload</b><span>What you paste is read by code running in your own browser.</span></div></li>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00a862" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><div><b>You stay in control</b><span>"What changed" history lives only in your browser, and one tap erases it.</span></div></li>
+    </ul>
+  </div>
+  <div class="pd" aria-hidden="true" id="flow">
+    <div class="node" data-r><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8fa79a" stroke-width="2"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg><div><b>Your USCIS account</b><span>Your case data, behind your login</span></div></div>
+    <div class="lnk" id="lk1"></div>
+    <div class="node me" data-r><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><div><b>Your browser + CaseLens</b><span>Reads and explains it right here</span></div></div>
+    <div class="lnk x"></div>
+    <div class="node off" data-r><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8fa79a" stroke-width="2"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/></svg><div><b>Any outside server</b><span>Never receives your case</span></div></div>
+  </div>
+</div></section>
+
+<style>
+.sec{padding:56px 0}
+.codes{width:100%;border-collapse:collapse;font-size:15px}
+.codes th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
+.codes td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.codes td:first-child code{font-weight:600;color:var(--gd)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);white-space:nowrap}
+.csearch{max-width:380px;margin-bottom:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<section class="sec" id="codes"><div class="w">
+  <h2 data-r>What every event code means</h2>
+  <p class="lead">These are the internal codes that show up in your case data, rewritten in plain words. Meanings are based on public schema notes and community reports, so treat them as a guide.</p>
+  <input class="csearch" id="csearch" type="search" placeholder="Search a code or word, e.g. FTA0 or interview" aria-label="Search event codes">
+  <table class="codes stack" aria-describedby="ccount"><thead><tr><th>Code</th><th>Meaning</th><th>Stage</th><th>What it tells you</th></tr></thead><tbody id="ctab"></tbody></table>
+  <div class="row" style="margin-top:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span id="ccount" style="flex:0 1 auto;color:var(--mute);font-size:14px"></span><button id="call" style="flex:0 0 auto">Show all codes</button></div>
+</div></section>
+
+<style>
+.faq{display:grid;gap:10px;max-width:860px}
+details{border:1px solid var(--line);border-radius:12px;padding:0 18px}
+summary{cursor:pointer;font-weight:600;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 24px/1 Inter,sans-serif;color:var(--gd);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details{transition:border-color .2s,background-color .2s}details:hover{border-color:var(--g)}
+details p{margin:0 0 16px;color:var(--mute)}
+</style>
+<section class="sec" id="faq"><div class="w">
+  <h2 data-r>Questions people ask</h2>
+  <div class="faq" data-rs>
+    <details><summary>Is my data sent anywhere?</summary><p>No. The page reads what you paste with JavaScript inside your own browser. There is no server, no database and no upload of your case. The only thing kept is a list of your case's event codes and dates, saved in your own browser so the next visit can show what changed. Press Forget this case to erase it.</p></details>
+    <details><summary>Why can't it fetch my case automatically?</summary><p>Your USCIS data only opens while you are signed in, and browsers stop other websites from reading it. Copying it yourself keeps your login and data under your control.</p></details>
+    <details><summary>My case shows FTA1 again. Is that good?</summary><p>A second round of background check results often appears close to a decision, but it is not a promise of approval. Watch for DA or IEA, which mean approved.</p></details>
+    <details><summary>Does this work for forms other than I-485?</summary><p>It reads any case from the same USCIS account data, such as I-765 or I-131. The stage tracker is built around the green card path, so some steps may show as skipped.</p></details>
+    <details><summary>How does "what changed" work?</summary><p>Each time you analyze a case, CaseLens remembers its events in this browser only. Next time you paste the same case, new events get a green New tag and a count at the top. A different browser or phone starts fresh.</p></details>
+    <details><summary>Do you track visitors?</summary><p>The site counts visits with MapMyVisitors to draw the visitor map, which sees your rough location like any website does. It never sees what you paste into the analyzer.</p></details>
+    <details><summary>Is this legal advice?</summary><p>No. It is an information tool. For anything that affects your status, speak with a licensed immigration attorney or accredited representative.</p></details>
+  </div>
+</div></section>
+
+<style>
+.vis{background:var(--mist);padding:56px 0}
+.vis .head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.vis .head p{margin:0}
+.map{border-radius:18px;overflow:hidden;background:#0b0b10;position:relative;min-height:240px}
+#mapSlot{width:100%}
+#mapSlot a,#mapSlot .mapmyvisitors-map-control{width:100%!important;max-width:100%}
+#mapSlot .mapmyvisitors-map,#mapSlot .mapmyvisitors-map-container{max-width:100%}
+.mapph[hidden]{display:none}
+.mapph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#cfd6d2;background:radial-gradient(circle at 1px 1px,#1d3328 1px,transparent 0) 0 0/18px 18px,#0b0b10}
+.mapph b{display:block;color:#fff;font:600 20px "Space Grotesk",sans-serif;margin-bottom:6px}
+.mapph p{margin:0 auto;max-width:44ch;font-size:15px}
+.vnote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.vnote div{background:var(--bg);border-radius:14px;padding:16px}
+.vnote b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:2px}.vnote span{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.vnote{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="vis" id="visitors"><div class="w">
+  <div class="head" data-r><div><h2>Visitor map &amp; stats</h2><p class="lead" style="margin:0">Where people are checking their cases from, live. Green dots are recent visits.</p></div><a class="btn" id="statsLink" href="https://mapmyvisitors.com" target="_blank" rel="noopener">Full stats</a></div>
+  <div class="map" data-r>
+    <div id="mapSlot">
+      <!-- PASTE YOUR MAPMYVISITORS WIDGET CODE BELOW THIS LINE (the whole <script ...></script> tag) -->
+
+      <!-- END MAPMYVISITORS CODE -->
+    </div>
+    <div class="mapph" id="mapph"><div><b>Live visitor map</b><p>The map and total pageviews show here once the site is live on its own address.</p></div></div>
+  </div>
+  <div class="vnote" data-rs>
+    <div><b>Anonymous</b><span>The map shows rough city locations only, never names or case details.</span></div>
+    <div><b>Separate from your case</b><span>Visit counting runs apart from the analyzer, which never sends your case data.</span></div>
+    <div><b>Open numbers</b><span>Anyone can see the full public stats page with daily and monthly totals.</span></div>
+  </div>
+</div></section>
+
+
+<style>
+.cband{background:var(--g);color:#fff;padding:72px 0;position:relative;overflow:hidden}
+.cband::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.2) 1.2px,transparent 0) 0 0/22px 22px}
+.cband .w{position:relative;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.cband h2{font-size:clamp(30px,4.4vw,50px);max-width:18ch}
+.cband p{margin:10px 0 0;opacity:.92;font-size:17px}
+.cband .btn{background:#fff;color:#0b0b10;border-color:#fff}
+.cband .btn:hover{box-shadow:0 14px 30px -12px rgba(0,0,0,.45);transform:translateY(-2px)}
+</style>
+<section class="cband"><div class="w">
+  <div data-r><h2>Check your case in under a minute</h2><p>Free, private, and built for people waiting on a green card.</p></div>
+  <a class="btn lg" href="#analyzer" data-r>Analyze my case</a>
+</div></section>
+
+<style>
+footer{background:#0b0b10;color:#b9c6bf;padding:56px 0 28px;font-size:14px}
+.fgd{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:32px}
+@media(max-width:860px){.fgd{grid-template-columns:repeat(2,minmax(0,1fr))}.fgd>:first-child{grid-column:1/-1}}
+footer h4{color:#fff;font:600 15px "Space Grotesk",sans-serif;margin:0 0 12px}
+footer p{margin:0 0 10px;max-width:60ch}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+footer a{color:#b9c6bf;text-decoration:none;transition:color .2s}footer a:hover{color:#7ce3b1}
+.fb{border-top:1px solid #1f2a24;margin-top:40px;padding-top:20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:#7d8c84;font-size:13px}
+footer .logo{color:#fff;margin-bottom:12px}
+</style>
+<footer><div class="w">
+  <div class="fgd">
+    <div><a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="#00a862" stroke-width="3"/><path d="M8 13.5l3.2 3.2L18.5 9.5" fill="none" stroke="#00a862" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 20.5l6 6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>CaseLens</a>
+      <p><b style="color:#fff">Not affiliated with USCIS.</b> CaseLens is an independent, unofficial tool. It is not connected to, endorsed by or run by U.S. Citizenship and Immigration Services, the Department of Homeland Security or any government agency. Everything shown comes from the data you paste, and nothing here is legal advice.</p></div>
+    <div><h4>Product</h4><ul><li><a href="#analyzer">Analyzer</a></li><li><a href="#features">Features</a></li><li><a href="#codes">Event codes</a></li><li><a href="#visitors">Visitor map</a></li></ul></div>
+    <div><h4>Help</h4><ul><li><a href="#get-json">Get your data</a></li><li><a href="#faq">FAQ</a></li><li><a href="#privacy">Privacy</a></li></ul></div>
+    <div><h4>Official USCIS</h4><ul><li><a href="https://egov.uscis.gov/casestatus/landing.do" target="_blank" rel="noopener">Case status online</a></li><li><a href="https://egov.uscis.gov/processing-times/" target="_blank" rel="noopener">Processing times</a></li><li><a href="https://myaccount.uscis.gov/" target="_blank" rel="noopener">USCIS online account</a></li></ul></div>
+  </div>
+  <div class="fb"><span id="yr"></span><span>Made for people waiting on their green card.</span></div>
+</div></footer>
+
+<style>
+/* phones: every size, Android and iPhone */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a,button,summary,select,label,.drop{touch-action:manipulation}
+.w{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+img,svg{max-width:100%}
+@media(pointer:coarse){textarea,input,select{font-size:16px!important}.chips button{min-height:42px}.theme button{min-height:42px}}
+@media(max-width:600px){
+  .hero{padding:24px 0 40px}.feat,.sec,.band,.vis,.ah{padding-top:48px;padding-bottom:48px}.ah{padding-bottom:4px}.priv,.cband{padding:56px 0}
+  .t2{font-size:clamp(26px,7.4vw,34px)}.lead{font-size:16px;margin-bottom:20px}
+  .ctas .btn{flex:1 1 100%;justify-content:center}
+  .fg{gap:10px}.fc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:16px;border-radius:16px}
+  .fc .ic{width:44px;height:44px;border-radius:12px;margin:0;grid-row:span 2}.fc b{font-size:17px;margin:0;align-self:end}.fc span{font-size:14px}
+  .figs b{font-size:19px}.figs div{padding:12px 10px}
+  .verdict{padding:20px;gap:10px}.big b{font-size:56px}
+  .panel{padding:16px}.app{gap:16px}
+  .tlh{gap:8px}.tlh .row{width:100%}.tlh .row button{flex:1 1 0;justify-content:center;padding:0 10px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}.chips button{flex:none}
+  .ev{padding-left:32px}.ev h4{font-size:16px}.ev p{font-size:14px}
+  .how li{padding:16px}.how li::before{font-size:28px}
+  .url{padding:12px}.url button{width:100%;justify-content:center}
+  .bar .w{gap:10px 14px}.tzp{flex:1 1 100%;max-width:none}.theme{margin-left:auto}
+  .cband .btn{width:100%;justify-content:center}
+  .node{padding:14px 16px}
+  footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .fgd{gap:24px}
+}
+@media(max-width:360px){.hero h1{font-size:34px}.figs b{font-size:17px}.big b{font-size:48px}.verdict h2{font-size:26px}.clk b{font-size:14px}}
+@media(max-height:500px) and (orientation:landscape){nav .w{min-height:56px}.hv{min-height:0}.hero{padding-top:16px}}
+@media(hover:none){.fc:hover,.how li:hover,.nt:hover{translate:none;box-shadow:none}}
+#mcta{display:none}
+@media(max-width:860px){
+  #mcta{display:flex;position:fixed;z-index:25;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));justify-content:center;box-shadow:0 14px 34px -10px rgba(0,80,40,.55);transform:translateY(160%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  #mcta.show{transform:none}
+  nav .links a{padding:14px 4px;font-size:17px;border-bottom:1px solid var(--line);border-radius:0}nav .links a:last-child{border-bottom:0}
+  nav .links{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));box-shadow:0 24px 40px -24px rgba(0,0,0,.3)}
+}
+</style>
+<script type="module">
+let M=null;
+const EASE=[.22,1,.36,1];
+import("https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm").then(m=>{M=m;window.__M=1;if(!calm&&document.documentElement.classList.contains('m'))setupMotion()}).catch(()=>document.documentElement.classList.remove('m'));
+function setupMotion(){
+  const{animate,inView,stagger,scroll}=M;
+  const show=els=>els.forEach(e=>{e.style.opacity=1;e.style.transform='none'});
+  document.querySelectorAll('[data-r]').forEach(el=>inView(el,()=>{try{animate(el,{opacity:[0,1],transform:['translateY(16px)','none']},{duration:.5,ease:EASE})}catch{show([el])}},{amount:.15}));
+  document.querySelectorAll('[data-rs]').forEach(g=>inView(g,()=>{try{animate([...g.children],{opacity:[0,1],transform:['translateY(12px)','none']},{duration:.4,delay:stagger(.1),ease:EASE})}catch{show([...g.children])}},{amount:.1}));
+  try{scroll(animate('#prog',{transform:['scaleX(0)','scaleX(1)']},{ease:'linear'}))}catch{}
+  inView('#flow',()=>{document.getElementById('lk1').classList.add('go')},{amount:.4});
+  const hd=document.getElementById('heroDays');if(hd)animate(0,263,{duration:1.6,delay:.6,ease:EASE,onUpdate:v=>hd.textContent=Math.round(v)});
+}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(calm||!('IntersectionObserver'in window))document.documentElement.classList.remove('m');
+function reveal(els,d=0,quick=false){if(!M||calm||!els.length)return;els=[...els].slice(0,12);
+  if(quick){M.animate(els,{opacity:[0,1]},{duration:.15,ease:'easeOut'});return}
+  M.animate(els,{opacity:[0,1],transform:['translateY(12px)','none']},{duration:.3,delay:M.stagger(.05,{startDelay:d}),ease:[0.22,1,0.36,1]})}
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CAT={receipt:['Received','#2f6fdf'],bio:['Biometrics','#7a4fd6'],checks:['Background','#0a8f8f'],interview:['Interview','#c47a00'],review:['Officer review','#5b6b63'],rfe:['Evidence request','#d4572a'],decision:['Decision','#00a862'],card:['Card','#00804b'],alert:['Attention','#c62828']};
+const C={
+IAF:['Receipt notice emailed','USCIS accepted the case and issued your receipt electronically.','receipt'],
+IAA:['Receipt notice mailed','A paper receipt notice was mailed to you.','receipt'],
+IAAA:['Receipt with biometrics request','Receipt notice sent along with a request for biometrics.','receipt'],
+IAB:['Updated receipt notice','A corrected or amended receipt notice was issued.','receipt'],
+IAC:['Second updated receipt notice','Another amended receipt notice was issued.','receipt'],
+IAD:['Receipt, fee taken elsewhere','Receipt issued; the fee was collected at another location.','receipt'],
+AALB:['Received at lockbox','Your package was logged at the USCIS intake facility.','receipt'],
+FN:['Biometrics checks ordered','Fingerprint and agency checks were ordered.','bio'],
+FNA:['Biometrics appointment ordered','Your fingerprint appointment notice is being prepared.','bio'],
+FNB:['Biometrics taken','Fingerprints, photo and signature were collected at a support center.','bio'],
+FNC:['Fingerprints sent to FBI','Your fingerprint card went to the FBI.','bio'],
+FNH:['Fingerprint check clear','FBI processing finished with no matching record.','bio'],
+FNG:['Fingerprint check found a record','FBI processing found a record; an officer will look at it.','bio'],
+FSA0:['Background checks requested','USCIS asked partner agencies to run routine security checks.','checks'],
+FTA0:['Background check results in','Results from routine database checks came back.','checks'],
+FTA1:['Background checks refreshed','Updated check results arrived, often shortly before a decision.','checks'],
+QAA:['FBI name check clear','The name check returned no record.','checks'],
+QAB:['FBI name check pending','The name check is still in process.','checks'],
+QAE:['FBI name check needs review','The name check returned a response an officer must review.','checks'],
+HC:['Investigation report received','USCIS received a background or investigative report.','checks'],
+FLS:['Sent for law enforcement check','Referred for an extra law-enforcement check.','checks'],
+FLR:['Back from law enforcement check','The extra law-enforcement check came back.','checks'],
+FH:['Added to interview queue','The case is waiting for an interview slot.','interview'],
+FHB:['Ready to schedule interview','The case is cleared to be scheduled.','interview'],
+FI:['Interview scheduled directly','An interview was booked outside the normal queue.','interview'],
+FJ:['Interview scheduled','An interview date was set and the notice ordered.','interview'],
+FM:['Interview rescheduled','The interview moved to a new date.','interview'],
+IM:['Interview notice sent','The interview appointment notice went out.','interview'],
+HG:['Interview completed','The interview took place; the case is in post-interview review.','interview'],
+FKA:['Interview taken off schedule','The appointment was removed from the calendar.','interview'],
+FKB:['Interview cancelled on request','The appointment was cancelled after a request.','interview'],
+FL:['Missed interview','No appearance was recorded for the appointment.','alert'],
+FT0:['Officer review started','An officer opened the case for decision.','review'],
+TA:['Pre-adjudicated','Initial review is done; the case waits for final steps or a visa number.','review'],
+FS:['Case put on hold','Work paused, often for a pending check or visa availability.','review'],
+FR:['Hold lifted','A processing hold was released.','review'],
+FT:['Hold lifted','A processing hold was released.','review'],
+KA:['Supervisor review hold','A supervisor is reviewing the case.','review'],
+KBA:['Supervisor review cleared','Supervisor review finished.','review'],
+KBB:['Supervisor hold cancelled','The supervisor hold was cancelled.','review'],
+KC:['Quality review hold','The case was picked for a quality check.','review'],
+KDA:['Quality review cleared','The quality check finished.','review'],
+IKA:['Initial evidence request ordered','USCIS is preparing a request for missing documents.','rfe'],
+FBA:['Initial evidence request ordered','USCIS is preparing a request for missing documents.','rfe'],
+FBB:['Evidence request ordered','USCIS is preparing a Request for Evidence.','rfe'],
+IK:['Request for Evidence sent','An RFE went out. Answer by the deadline on the notice.','rfe'],
+HA:['Evidence response received','USCIS logged your response to the request.','rfe'],
+FE:['Intent to deny ordered','A Notice of Intent to Deny is being prepared.','alert'],
+II:['Notice of Intent to Deny sent','A NOID went out. Talk to an attorney and respond in time.','alert'],
+DA:['Approved','The application was approved and the approval notice ordered.','decision'],
+DH:['Approved on USCIS motion','Approved after USCIS reopened the case itself.','decision'],
+H008:['Approved','The case shows as approved.','decision'],
+IEA:['Approval notice mailed','The approval notice was sent.','decision'],
+IEE:['Approval notice emailed','The approval notice was sent electronically.','decision'],
+IEC:['Welcome notice sent','The new permanent resident welcome notice was sent.','decision'],
+LAA:['Card ordered','Your card went to production.','card'],
+LDA:['Card produced','Your green card was printed.','card'],
+LEA:['Card mailed','Your green card is in the mail.','card'],
+MO:['Work permit not produced','A pending work permit was skipped because status was granted.','card'],
+EA:['Denial ordered','A denial notice is being prepared.','alert'],
+IFA:['Denial notice sent','The denial notice went out.','alert'],
+EX:['Closed by system','The case was closed in the system.','alert'],
+EN:['Case terminated','The case was terminated.','alert'],
+EZ:['Administratively closed','The case was administratively closed.','alert']};
+const has=(codes,list)=>codes.some(c=>list.includes(c));
+const APPR=['DA','DH','H008','IEA','IEE','IEC'],DENY=['EA','IFA'];
+
+const TZ=[['America/New_York','Eastern'],['America/Chicago','Central'],['America/Denver','Mountain'],['America/Phoenix','Arizona'],['America/Los_Angeles','Pacific'],['America/Anchorage','Alaska'],['Pacific/Honolulu','Hawaii'],['America/Puerto_Rico','Puerto Rico'],['Pacific/Guam','Guam'],['UTC','UTC']];
+let tz;try{tz=localStorage.getItem('cl-tz')}catch{}
+tz=tz||Intl.DateTimeFormat().resolvedOptions().timeZone;
+if(!TZ.some(t=>t[0]===tz))TZ.unshift([tz,'Your device']);
+$('tz').innerHTML=TZ.map(([v,l])=>`<option value="${esc(v)}">${esc(l)} (${esc(v.split('/').pop().replace('_',' '))})</option>`).join('');
+$('tz').value=tz;
+
+const SAMPLE={data:{receiptNumber:"IOE0912345678",formType:"I-485",formName:"Application to Register Permanent Residence or Adjust Status",submissionTimestamp:"2026-03-02T15:12:00Z",updatedAtTimestamp:"2026-11-21T16:05:00Z",closed:false,isPremiumProcessed:false,actionRequired:false,elisChannelType:"Paper",
+events:[["IAF","2026-03-04T13:20:00Z"],["FNA","2026-03-10T09:02:00Z"],["FNB","2026-04-08T15:41:00Z"],["FNC","2026-04-08T16:10:00Z"],["FNH","2026-04-09T04:30:00Z"],["FSA0","2026-04-10T11:00:00Z"],["FTA0","2026-05-14T07:45:00Z"],["FT0","2026-09-02T14:18:00Z"],["FTA1","2026-11-18T06:12:00Z"],["DA","2026-11-20T19:33:00Z"],["IEA","2026-11-20T19:35:00Z"],["LAA","2026-11-21T16:05:00Z"]].map(([eventCode,eventDateTime],i)=>({eventId:"e"+i,eventCode,eventDateTime})),
+notices:[{actionType:"Receipt notice",generationDate:"2026-03-04T13:20:00Z"},{actionType:"Biometrics appointment",generationDate:"2026-03-10T09:02:00Z",appointmentDateTime:"2026-04-08T15:00:00Z"},{actionType:"Approval notice",generationDate:"2026-11-20T19:35:00Z"}]}};
+
+let data=null,cat='all',newest=true,sample=false,trk=null,quickRender=false;
+
+const eKey=e=>e.eventId!=null?'i'+e.eventId:String(e.eventCode).toUpperCase()+'@'+when(e);
+const sortEv=d=>[...(d.events||[])].sort((a,b)=>(dt(when(a))||0)-(dt(when(b))||0));
+function track(d,isSample){
+  const keys=sortEv(d).map(eKey);
+  if(isSample)return{first:false,at:Date.parse('2026-11-12T15:00:00Z'),nw:new Set(keys.slice(-3))};
+  if(!d.receiptNumber)return null;
+  const k='cl-case-'+String(d.receiptNumber).toUpperCase();let s=null;
+  try{s=JSON.parse(localStorage.getItem(k))}catch{}
+  const was=new Set(s?.keys||[]);
+  const same=s&&was.size===keys.length&&keys.every(x=>was.has(x));
+  if(!same){s={at:Date.now(),keys,prevAt:s?.at??null,prevKeys:s?.keys??null};try{localStorage.setItem(k,JSON.stringify(s))}catch{}}
+  if(!s.prevKeys)return{first:true,k};
+  const old=new Set(s.prevKeys);return{first:false,k,at:s.prevAt,nw:new Set(keys.filter(x=>!old.has(x)))};
+}
+const when=e=>e.eventDateTime||e.eventTimestamp||e.createdAtTimestamp||e.date;
+const dt=s=>{const d=new Date(s);return isNaN(d)?null:d};
+const fmt=(s,time=true)=>{const d=dt(s);if(!d)return'Date not given';return new Intl.DateTimeFormat('en-US',{timeZone:tz,month:'short',day:'numeric',year:'numeric',...(time?{hour:'numeric',minute:'2-digit',timeZoneName:'short'}:{})}).format(d)};
+const days=(a,b)=>{const x=dt(a),y=dt(b);return x&&y?Math.max(0,Math.round((y-x)/864e5)):null};
+
+function verdict(d,codes){
+  const last=l=>{for(let i=codes.length-1;i>=0;i--)if(l.includes(codes[i]))return i;return-1};
+  if(has(codes,DENY))return['red','Decision','Denied','A denial was recorded. Read the notice carefully and speak with an immigration attorney about your options.','The denial notice explains any appeal or motion options and their deadlines, which are short. Get legal advice quickly.'];
+  if(has(codes,['LEA']))return['','Approved','Green card mailed','Your card is on its way. Most arrive within one to two weeks; track it with the USPS number on your account.','Nothing more from USCIS. If the card has not arrived within 30 days of this event, contact USCIS.'];
+  if(has(codes,['LDA']))return['','Approved','Green card produced','Your card has been printed and should be mailed shortly.','A Card mailed event (LEA), usually within a few days, often with a USPS tracking number in your account.'];
+  if(has(codes,APPR))return['','Approved',has(codes,['LAA'])?'Approved, card ordered':'Approved','Your application was approved. Card production and mailing usually follow within a few weeks.','Card produced (LDA), then Card mailed (LEA). Check that your mailing address in your USCIS account is current.'];
+  if(has(codes,['FE','II']))return['red','Needs attention','Intent to deny issued','USCIS plans to deny unless you respond. Get legal help and reply before the deadline.','Your written response, sent before the deadline on the notice. After USCIS receives it, the officer decides.'];
+  if(has(codes,['FL']))return['red','Needs attention','Missed appointment','A missed interview or appointment was recorded. Contact USCIS and an attorney right away.','Contact USCIS to ask about rescheduling and get legal advice, since a missed interview can lead to denial.'];
+  if(last(['IK','IKA','FBA','FBB'])>last(['HA']))return['amb','Action needed','Evidence requested','USCIS wants more documents. Check your account for the request and respond by its deadline.','Send everything the request lists before its deadline. When it arrives you will see Evidence response received (HA).'];
+  if(d.closed)return['gray','Closed','Case closed','The case is marked closed without an approval code in the data.','Check your notices in the USCIS account for the reason the case was closed.'];
+  if(has(codes,['HG']))return['amb','In progress','Interview done','The interview is complete. The officer is finishing the decision.','A decision. Some cases are approved the same day; others wait for a final background check refresh (FTA1).'];
+  if(has(codes,['FJ','FI','IM','FM']))return['amb','In progress','Interview scheduled','Check your notices for the date, time and documents to bring.','The interview itself. Bring the original documents listed on the notice; afterwards you will see Interview completed (HG).'];
+  if(has(codes,['FT0','TA','FS','KA','KC']))return['amb','In progress','With an officer','An officer is reviewing the case. Updates can come quickly from here.','Either an interview being scheduled, a request for evidence, or a decision. A refreshed background check (FTA1) often comes just before approval.'];
+  if(has(codes,['FTA0','FTA1','QAA','FNH']))return['amb','In progress','Background checks back','Routine checks have returned. The case is waiting for an officer.','An officer picks up the case (FT0). This is often the longest wait in the process.'];
+  if(has(codes,['FNB','FNA','FN']))return['amb','In progress','Biometrics stage','Fingerprints are scheduled or done; background checks follow.','Background check results (FTA0). If your appointment is still ahead, bring the notice and a photo ID.'];
+  return['amb','In progress','Case received','USCIS has your application and is starting processing.','A biometrics appointment notice (FNA) with your fingerprint date and location.'];
+}
+
+function stages(codes){
+  const appr=has(codes,APPR),deny=has(codes,DENY);
+  const S=[['Received',['IAF','IAA','IAAA','IAB','IAC','IAD','AALB']],['Biometrics',['FNB','FNC','FNH','FNG']],['Background',['FTA0','FTA1','QAA','FSA0']],['Interview',['HG']],['Decision',[...APPR,...DENY]],['Card',['LDA','LEA']]];
+  let firstOpen=-1;
+  return S.map(([n,l],i)=>{
+    let s=has(codes,l)?'done':'';
+    if(n==='Interview'&&!s){if(has(codes,['FJ','FI','IM','FM','FH','FHB']))s='now';else if(appr||deny)s='skip'}
+    if(n==='Decision'&&deny)s='bad';
+    if(n==='Biometrics'&&!s&&has(codes,['FNA','FN']))s='now';
+    if(n==='Card'&&!s&&has(codes,['LAA']))s='now';
+    if(!s&&firstOpen<0)firstOpen=i;
+    const sub=s==='done'?'Done':s==='skip'?'Not needed':s==='bad'?'Denied':s==='now'?'Underway':(firstOpen===i?'Next':'Waiting');
+    if(!s&&firstOpen===i)s='now';
+    const f=s==='done'||s==='bad'?1:s==='now'?.5:0;
+    return`<div class="st ${s}"><i><u data-f="${f}" style="transform:scaleX(${f})"></u></i><b>${n}</b><span>${sub}</span></div>`}).join('');
+}
+
+function render(){
+  const d=data,ev=sortEv(d);
+  const codes=ev.map(e=>String(e.eventCode||'').toUpperCase());
+  const [cls,kick,title,text,next]=verdict(d,codes);
+  const sub=d.submissionTimestamp||d.submissionDate,upd=d.updatedAtTimestamp||d.updatedAt;
+  const ended=has(codes,[...APPR,...DENY])||d.closed;
+  const endAt=ended?(ev.filter(e=>[...APPR,...DENY].includes(String(e.eventCode).toUpperCase())).map(when)[0]||upd):new Date();
+  const n=days(sub,endAt);
+  $('sampleTag').hidden=!sample;
+  const cb=$('chg');cb.hidden=!trk;
+  if(trk){
+    const nn=trk.nw?ev.filter(e=>trk.nw.has(eKey(e))):[];
+    const at=trk.at?new Intl.DateTimeFormat('en-US',{timeZone:tz,month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(trk.at)):'';
+    cb.className='chg'+(trk.first||!nn.length?' same':'');
+    $('chgT').textContent=trk.first?'Check saved for next time':nn.length?`${nn.length} new event${nn.length>1?'s':''} since your last check`:'No changes since your last check';
+    $('chgS').textContent=trk.first?'Paste this case again later and anything new will be marked. Saved only in this browser.':'Last checked '+at+(nn.length?' · '+nn.map(e=>{const c=String(e.eventCode).toUpperCase();return(C[c]||['Event'])[0]+' ('+c+')'}).join(', '):'');
+    $('forget').hidden=sample;
+  }
+  $('verdict').className='verdict '+cls;
+  $('vKicker').textContent=`${kick} · ${d.receiptNumber||'No receipt number'}`;
+  $('nextTxt').textContent=next;$('vTitle').textContent=title;$('vText').textContent=text;
+  $('vDays').textContent=n??'—';$('vDaysL').textContent=ended?'days from filing to decision':'days since filing';
+  $('figs').innerHTML=[[d.formType||'—','Form'],[fmt(sub,false),'Filed'],[ev.length,'Events'],[fmt(upd,false),'Last update']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('steps').innerHTML=stages(codes);
+  const used=[...new Set(codes.map(c=>(C[c]||[0,0,'review'])[2]))];
+  $('chips').innerHTML=[['all','All'],...used.map(k=>[k,CAT[k][0]])].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===cat}">${l}</button>`).join('');
+  let rows=ev.map((e,i)=>({e,code:codes[i],info:C[codes[i]]||['Unlisted event','This code is not in the CaseLens library yet.','review'],prev:ev[i-1]}));
+  if(cat!=='all')rows=rows.filter(r=>r.info[2]===cat);
+  if(newest)rows.reverse();
+  $('tl').innerHTML=rows.length?rows.map(r=>{
+    const g=r.prev?days(when(r.prev),when(r.e)):null;
+    const gap=cat==='all'&&g>=7?`<li class="gap"><span><b>${g} days</b> between these steps</span></li>`:'';
+    const nw=trk?.nw?.has(eKey(r.e));
+    const item=`<li class="ev${nw?' isnew':''}" style="--c:${CAT[r.info[2]][1]}"><div class="d">${esc(fmt(when(r.e)))}</div><h4>${esc(r.info[0])} <code>${esc(r.code)}</code>${nw?'<span class="new">New</span>':''}</h4><p>${esc(r.info[1])}</p></li>`;
+    return newest?item+gap:gap+item}).join(''):'<li class="none">No events in this group.</li>';
+  const nts=d.notices||[];
+  $('notices').innerHTML=nts.length?nts.map(x=>`<div class="nt"><b>${esc(x.actionType||x.noticeType||x.type||'Notice')}</b><span>Issued ${esc(fmt(x.generationDate||x.createdAt||x.noticeDate,false))}</span>${x.appointmentDateTime?`<span>Appointment ${esc(fmt(x.appointmentDateTime))}</span>`:''}</div>`).join(''):'<p class="none">No notices in this data.</p>';
+  const lines=[`Case ${d.receiptNumber||''} (${d.formType||'form not stated'}) — ${title}.`,`Filed ${fmt(sub,false)}; ${n??'?'} ${ended?'days to decision':'days so far'}.`,'',...ev.map((e,i)=>`• ${fmt(when(e),false)}: ${(C[codes[i]]||['Event '+codes[i]])[0]} (${codes[i]})`),'',text,'What usually comes next: '+next];
+  $('sum').textContent=lines.join('\n');
+  if(quickRender)reveal(document.querySelectorAll('#tl li'),0,true);else reveal(document.querySelectorAll('#chg,#verdict,#figs>div,.next,#tl li'),.05);
+  quickRender=true;
+  if(M&&!calm){
+    if(n!=null&&!quickRender)M.animate(0,n,{duration:1.1,ease:[.22,1,.36,1],onUpdate:v=>$('vDays').textContent=Math.round(v)});
+    if(!quickRender)$('steps').querySelectorAll('u').forEach((u,i)=>M.animate(u,{transform:['scaleX(0)',`scaleX(${+u.dataset.f})`]},{duration:.5,delay:.1+i*.08,ease:[0.22,1,0.36,1]}));
+  }
+}
+
+function analyze(raw,isSample=false){
+  $('err').className='err';
+  if(!raw.trim())return showErr('Paste your case data or choose a file first.');
+  let p;try{p=JSON.parse(raw)}catch(e){return showErr('That text is not valid JSON. Make sure you copied the whole page, from the first { to the last }.')}
+  const d=p&&(p.data||p);
+  if(!d||!(d.receiptNumber||d.formType||Array.isArray(d.events)))return showErr('This does not look like USCIS case data. It should contain "receiptNumber" and "events".');
+  data=d;sample=isSample;cat='all';trk=track(d,isSample);quickRender=false;render();
+  if(!isSample)document.getElementById('out').scrollIntoView({block:'start'});
+}
+function showErr(m){$('err').textContent=m;$('err').className='err show'}
+
+$('go').onclick=()=>analyze($('json').value);
+$('forget').onclick=()=>{if(trk?.k){try{localStorage.removeItem(trk.k)}catch{}}trk=null;render()};
+$('clear').onclick=()=>{$('json').value='';$('err').className='err';$('json').focus()};
+$('demo').onclick=()=>{$('json').value=JSON.stringify(SAMPLE,null,2);analyze($('json').value,true)};
+$('tz').onchange=e=>{tz=e.target.value;try{localStorage.setItem('cl-tz',tz)}catch{}data&&render()};
+$('order').onclick=e=>{newest=!newest;e.target.textContent=newest?'Newest first':'Oldest first';render()};
+$('chips').onclick=e=>{const k=e.target.dataset?.k;if(k){cat=k;render()}};
+async function cp(btn,t){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1500)}catch{btn.textContent='Select and copy manually'}}
+$('copy').onclick=e=>cp(e.target,$('sum').textContent);
+$('copyUrl').onclick=e=>cp(e.target,$('urlTxt').textContent);
+const base='https://my.uscis.gov/account/case-service/api/cases/';
+$('rcpt').oninput=e=>{const r=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('openApi').href=base+r;$('urlTxt').textContent=base+(r||'IOE0912345678')};
+const fileIn=$('file'),drop=$('drop');
+const read=f=>{if(!f)return;const r=new FileReader();r.onload=()=>{$('json').value=r.result;analyze(r.result)};r.readAsText(f)};
+drop.onclick=()=>fileIn.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}};
+fileIn.onchange=()=>read(fileIn.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');read(e.dataTransfer.files[0])};
+
+let call=false;
+const ctab=()=>{const q=$('csearch').value.trim().toLowerCase(),all=Object.entries(C).filter(([k,v])=>!q||(k+' '+v.join(' ')).toLowerCase().includes(q)),shown=q||call?all:all.slice(0,12);
+  $('ccount').textContent=`Showing ${shown.length} of ${all.length}${q?' matching':''} codes`;$('call').hidden=!!q||all.length<=12;$('call').textContent=call?'Show fewer':'Show all '+all.length+' codes';
+  $('ctab').innerHTML=shown.map(([k,[n,t,c]])=>`<tr><td data-l="Code"><code>${k}</code></td><td data-l="Meaning"><b>${esc(n)}</b></td><td data-l="Stage"><span class="tag" style="--c:${CAT[c][1]}">${CAT[c][0]}</span></td><td data-l="What it tells you">${esc(t)}</td></tr>`).join('')||'<tr><td colspan="4" class="none">No code matches that search.</td></tr>'};
+$('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('codes').scrollIntoView()};ctab();
+{const slot=$('mapSlot'),ph=$('mapph'),done=()=>{const a=slot.querySelector('a[href*="mapmyvisitors.com/web/"]');if(a){ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');return true}};
+  if(!done()){const mo=new MutationObserver(()=>{if(done())mo.disconnect()});mo.observe(slot,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),15000)}}
+{const tick=()=>{$('clock').textContent=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date())};tick();setInterval(tick,15000);$('tz').addEventListener('change',tick)}
+{let th='auto';try{th=localStorage.getItem('cl-theme')||'auto'}catch{}
+  const set=t=>{th=t;const el=document.documentElement;const st=document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important}';document.head.append(st);if(t==='auto')delete el.dataset.theme;else el.dataset.theme=t;[...$('theme').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{localStorage.setItem('cl-theme',t)}catch{};void document.body.offsetHeight;requestAnimationFrame(()=>requestAnimationFrame(()=>st.remove()))};
+  if(th!=='auto')set(th);$('theme').onclick=e=>{const t=e.target.dataset?.t;if(t)set(t)}}
+{const nav=$('nav'),on=()=>nav.classList.toggle('sc',scrollY>8);addEventListener('scroll',on,{passive:true});on();
+  const mb=$('menu'),lk=$('links');mb.onclick=()=>{const o=lk.classList.toggle('open');mb.setAttribute('aria-expanded',o)};lk.onclick=e=>{if(e.target.tagName==='A'){lk.classList.remove('open');mb.setAttribute('aria-expanded',false)}};
+  document.querySelectorAll('#faq details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&M&&!calm)M.animate(d.querySelector('p'),{opacity:[0,1],transform:['translateY(-4px)','none']},{duration:.25,ease:'easeOut'})}));}
+{const c=$('mcta'),seen={hero:true,an:false},upd=()=>c.classList.toggle('show',!seen.hero&&!seen.an);
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{seen[e.target.id==='top'?'hero':'an']=e.isIntersecting});upd()},{threshold:0});io.observe($('top'));io.observe($('app'))}
+  document.addEventListener('click',e=>{const lk=$('links');if(lk.classList.contains('open')&&!e.target.closest('nav')){lk.classList.remove('open');$('menu').setAttribute('aria-expanded',false)}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){$('links').classList.remove('open');$('menu').setAttribute('aria-expanded',false)}})}
+$('yr').textContent='© '+new Date().getFullYear()+' CaseLens. Unofficial and independent.';
+
+const saved=$('json').value.trim();
+saved?analyze(saved):$('demo').click();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
