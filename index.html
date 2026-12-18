@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CaseLens I-485 analyzer</title>
-<meta name="claude:search" content="CaseLens is a professional, animated landing site and free I-485 case analyzer. Visitors read about its features and privacy, then paste their USCIS case JSON to get a status verdict, stage tracker, plain-English event timeline, next step, what changed since last check, and a live visitor map. Clean white and signal-green design with a hero product preview, feature cards, dark privacy section and green call-to-action band, like a modern SaaS homepage or green card case status tracker.">
-<meta name="description" content="Free, private I-485 case analyzer. Paste your USCIS case JSON and get a plain-English timeline, stage tracker and status summary. Runs entirely in your browser.">
+<title>CaseLens USCIS case analyzer</title>
+<meta name="claude:search" content="CaseLens is a professional, animated landing site and free USCIS case analyzer for any form (I-485, I-765, I-131 and more). Visitors read about its features and privacy, then paste their USCIS case JSON to get a status verdict, stage tracker, plain-English event timeline, next step, what changed since last check, and a live visitor map. Clean white and signal-green design with a hero product preview, feature cards, dark privacy section and green call-to-action band, like a modern SaaS homepage or USCIS case status tracker.">
+<meta name="description" content="Free, private USCIS case analyzer for I-485, I-765, I-131 and other forms. Paste your USCIS case JSON and get a plain-English timeline, stage tracker and status summary. Runs entirely in your browser.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="CaseLens: free I-485 case timeline analyzer">
+<meta property="og:title" content="CaseLens: free USCIS case timeline analyzer">
 <meta property="og:description" content="Paste your USCIS case data and see every event code explained, a progress tracker and what comes next. Private, free, no sign-up.">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="CaseLens">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='13' cy='13' r='10' fill='none' stroke='%2300a862' stroke-width='3'/%3E%3Cpath d='M8 13.5l3.2 3.2L18.5 9.5' fill='none' stroke='%2300a862' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20.5 20.5l6 6' stroke='%230b0b10' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "CaseLens", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free, private I-485 case timeline analyzer that explains USCIS event codes in plain English."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is CaseLens free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free with no sign-up."}}, {"@type": "Question", "name": "Is my case data sent anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your case data is read inside your own browser and never uploaded."}}, {"@type": "Question", "name": "How do I get my USCIS case JSON?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in to your USCIS online account, open the case data address with your receipt number, copy everything and paste it into CaseLens."}}, {"@type": "Question", "name": "What does FTA0 mean on my I-485?", "acceptedAnswer": {"@type": "Answer", "text": "FTA0 means background check results came back to USCIS. It is a routine step before an officer reviews the case."}}, {"@type": "Question", "name": "Is CaseLens affiliated with USCIS?", "acceptedAnswer": {"@type": "Answer", "text": "No. CaseLens is an independent, unofficial tool and is not legal advice."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "CaseLens", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free, private USCIS case timeline analyzer for I-485, I-765, I-131 and other forms that explains USCIS event codes in plain English."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is CaseLens free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free with no sign-up."}}, {"@type": "Question", "name": "Is my case data sent anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your case data is read inside your own browser and never uploaded."}}, {"@type": "Question", "name": "How do I get my USCIS case JSON?", "acceptedAnswer": {"@type": "Answer", "text": "Sign in to your USCIS online account, open the case data address with your receipt number, copy everything and paste it into CaseLens."}}, {"@type": "Question", "name": "What does FTA0 mean on my USCIS case?", "acceptedAnswer": {"@type": "Answer", "text": "FTA0 means background check results came back to USCIS. It is a routine step before an officer reviews the case."}}, {"@type": "Question", "name": "Is CaseLens affiliated with USCIS?", "acceptedAnswer": {"@type": "Answer", "text": "No. CaseLens is an independent, unofficial tool and is not legal advice."}}]}]}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
@@ -129,7 +129,7 @@ nav .links a:hover{color:var(--ink);background:var(--mist)}
 </style>
 <header class="hero" id="top"><div class="w hg">
   <div class="hl">
-    <h1>Know exactly where your <span>green card case</span> stands</h1>
+    <h1>Know exactly where your <span>USCIS case</span> stands</h1>
     <p class="sub">Paste the data from your USCIS online account. CaseLens turns cryptic event codes into a clear timeline, shows how far along you are, and tells you what usually happens next.</p>
     <div class="ctas"><a class="btn pri lg" href="#analyzer">Analyze my case, free</a><a class="btn lg" href="#get-json">How to get your data</a></div>
     <div class="trust">
@@ -437,7 +437,7 @@ details p{margin:0 0 16px;color:var(--mute)}
     <details><summary>Is my data sent anywhere?</summary><p>No. The page reads what you paste with JavaScript inside your own browser. There is no server, no database and no upload of your case. The only thing kept is a list of your case's event codes and dates, saved in your own browser so the next visit can show what changed. Press Forget this case to erase it.</p></details>
     <details><summary>Why can't it fetch my case automatically?</summary><p>Your USCIS data only opens while you are signed in, and browsers stop other websites from reading it. Copying it yourself keeps your login and data under your control.</p></details>
     <details><summary>My case shows FTA1 again. Is that good?</summary><p>A second round of background check results often appears close to a decision, but it is not a promise of approval. Watch for DA or IEA, which mean approved.</p></details>
-    <details><summary>Does this work for forms other than I-485?</summary><p>It reads any case from the same USCIS account data, such as I-765 or I-131. The stage tracker is built around the green card path, so some steps may show as skipped.</p></details>
+    <details><summary>Which USCIS forms does it work with?</summary><p>Any case in your USCIS online account: I-485 green card, I-765 work permit, I-131 travel document, I-130, I-751, I-90, N-400 and others. The progress bar adapts to the form, so a case with no interview shows an officer review step instead.</p></details>
     <details><summary>How does "what changed" work?</summary><p>Each time you analyze a case, CaseLens remembers its events in this browser only. Next time you paste the same case, new events get a green New tag and a count at the top. A different browser or phone starts fresh.</p></details>
     <details><summary>Do you track visitors?</summary><p>The site counts visits with MapMyVisitors to draw the visitor map, which sees your rough location like any website does. It never sees what you paste into the analyzer.</p></details>
     <details><summary>Is this legal advice?</summary><p>No. It is an information tool. For anything that affects your status, speak with a licensed immigration attorney or accredited representative.</p></details>
@@ -497,7 +497,7 @@ details p{margin:0 0 16px;color:var(--mute)}
 .cband .btn:hover{box-shadow:0 14px 30px -12px rgba(0,0,0,.45);transform:translateY(-2px)}
 </style>
 <section class="cband"><div class="w">
-  <div data-r><h2>Check your case in under a minute</h2><p>Free, private, and built for people waiting on a green card.</p></div>
+  <div data-r><h2>Check your case in under a minute</h2><p>Free, private, and built for anyone waiting on a USCIS decision.</p></div>
   <a class="btn lg" href="#analyzer" data-r>Analyze my case</a>
 </div></section>
 
@@ -520,7 +520,7 @@ footer .logo{color:#fff;margin-bottom:12px}
     <div><h4>Help</h4><ul><li><a href="#get-json">Get your data</a></li><li><a href="#faq">FAQ</a></li><li><a href="#privacy">Privacy</a></li></ul></div>
     <div><h4>Official USCIS</h4><ul><li><a href="https://egov.uscis.gov/casestatus/landing.do" target="_blank" rel="noopener">Case status online</a></li><li><a href="https://egov.uscis.gov/processing-times/" target="_blank" rel="noopener">Processing times</a></li><li><a href="https://myaccount.uscis.gov/" target="_blank" rel="noopener">USCIS online account</a></li></ul></div>
   </div>
-  <div class="fb"><span id="yr"></span><span>Made for people waiting on their green card.</span></div>
+  <div class="fb"><span id="yr"></span><span>Made for anyone waiting on a USCIS decision.</span></div>
 </div></footer>
 
 <style>
@@ -643,8 +643,8 @@ IEA:['Approval notice mailed','The approval notice was sent.','decision'],
 IEE:['Approval notice emailed','The approval notice was sent electronically.','decision'],
 IEC:['Welcome notice sent','The new permanent resident welcome notice was sent.','decision'],
 LAA:['Card ordered','Your card went to production.','card'],
-LDA:['Card produced','Your green card was printed.','card'],
-LEA:['Card mailed','Your green card is in the mail.','card'],
+LDA:['Card produced','Your card or document was printed.','card'],
+LEA:['Card mailed','Your card or document is in the mail.','card'],
 MO:['Work permit not produced','A pending work permit was skipped because status was granted.','card'],
 EA:['Denial ordered','A denial notice is being prepared.','alert'],
 IFA:['Denial notice sent','The denial notice went out.','alert'],
@@ -689,8 +689,8 @@ const days=(a,b)=>{const x=dt(a),y=dt(b);return x&&y?Math.max(0,Math.round((y-x)
 function verdict(d,codes){
   const last=l=>{for(let i=codes.length-1;i>=0;i--)if(l.includes(codes[i]))return i;return-1};
   if(has(codes,DENY))return['red','Decision','Denied','A denial was recorded. Read the notice carefully and speak with an immigration attorney about your options.','The denial notice explains any appeal or motion options and their deadlines, which are short. Get legal advice quickly.'];
-  if(has(codes,['LEA']))return['','Approved','Green card mailed','Your card is on its way. Most arrive within one to two weeks; track it with the USPS number on your account.','Nothing more from USCIS. If the card has not arrived within 30 days of this event, contact USCIS.'];
-  if(has(codes,['LDA']))return['','Approved','Green card produced','Your card has been printed and should be mailed shortly.','A Card mailed event (LEA), usually within a few days, often with a USPS tracking number in your account.'];
+  if(has(codes,['LEA']))return['','Approved','Card mailed','Your card is on its way. Most arrive within one to two weeks; track it with the USPS number on your account.','Nothing more from USCIS. If the card has not arrived within 30 days of this event, contact USCIS.'];
+  if(has(codes,['LDA']))return['','Approved','Card produced','Your card has been printed and should be mailed shortly.','A Card mailed event (LEA), usually within a few days, often with a USPS tracking number in your account.'];
   if(has(codes,APPR))return['','Approved',has(codes,['LAA'])?'Approved, card ordered':'Approved','Your application was approved. Card production and mailing usually follow within a few weeks.','Card produced (LDA), then Card mailed (LEA). Check that your mailing address in your USCIS account is current.'];
   if(has(codes,['FE','II']))return['red','Needs attention','Intent to deny issued','USCIS plans to deny unless you respond. Get legal help and reply before the deadline.','Your written response, sent before the deadline on the notice. After USCIS receives it, the officer decides.'];
   if(has(codes,['FL']))return['red','Needs attention','Missed appointment','A missed interview or appointment was recorded. Contact USCIS and an attorney right away.','Contact USCIS to ask about rescheduling and get legal advice, since a missed interview can lead to denial.'];
@@ -704,12 +704,14 @@ function verdict(d,codes){
   return['amb','In progress','Case received','USCIS has your application and is starting processing.','A biometrics appointment notice (FNA) with your fingerprint date and location.'];
 }
 
-function stages(codes){
+function stages(codes,form){
   const appr=has(codes,APPR),deny=has(codes,DENY);
-  const S=[['Received',['IAF','IAA','IAAA','IAB','IAC','IAD','AALB']],['Biometrics',['FNB','FNC','FNH','FNG']],['Background',['FTA0','FTA1','QAA','FSA0']],['Interview',['HG']],['Decision',[...APPR,...DENY]],['Card',['LDA','LEA']]];
+  const f=String(form||'').toUpperCase().replace(/\s/g,''),iv=['I-485','N-400','I-751','I-829'].includes(f)||has(codes,['FH','FHB','FI','FJ','FM','IM','HG']);
+  const S=[['Received',['IAF','IAA','IAAA','IAB','IAC','IAD','AALB']],['Biometrics',['FNB','FNC','FNH','FNG']],['Background',['FTA0','FTA1','QAA','FSA0']],iv?['Interview',['HG']]:['Officer review',['FT0','TA']],['Decision',[...APPR,...DENY]],[f==='I-485'||!f?'Card':'Card / document',['LDA','LEA']]];
   let firstOpen=-1;
   return S.map(([n,l],i)=>{
     let s=has(codes,l)?'done':'';
+    if(!s&&S.slice(i+1).some(([,l2])=>has(codes,l2)))s='skip';
     if(n==='Interview'&&!s){if(has(codes,['FJ','FI','IM','FM','FH','FHB']))s='now';else if(appr||deny)s='skip'}
     if(n==='Decision'&&deny)s='bad';
     if(n==='Biometrics'&&!s&&has(codes,['FNA','FN']))s='now';
@@ -744,7 +746,7 @@ function render(){
   $('nextTxt').textContent=next;$('vTitle').textContent=title;$('vText').textContent=text;
   $('vDays').textContent=n??'—';$('vDaysL').textContent=ended?'days from filing to decision':'days since filing';
   $('figs').innerHTML=[[d.formType||'—','Form'],[fmt(sub,false),'Filed'],[ev.length,'Events'],[fmt(upd,false),'Last update']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-  $('steps').innerHTML=stages(codes);
+  $('steps').innerHTML=stages(codes,d.formType);
   const used=[...new Set(codes.map(c=>(C[c]||[0,0,'review'])[2]))];
   $('chips').innerHTML=[['all','All'],...used.map(k=>[k,CAT[k][0]])].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===cat}">${l}</button>`).join('');
   let rows=ev.map((e,i)=>({e,code:codes[i],info:C[codes[i]]||['Unlisted event','This code is not in the CaseLens library yet.','review'],prev:ev[i-1]}));
