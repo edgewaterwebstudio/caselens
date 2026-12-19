@@ -836,7 +836,7 @@ $('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('c
   let zoomed=false;
   const setupZoom=a=>{if(zoomed)return;const m=a.querySelector('.mapmyvisitors-map'),box=a.querySelector('.mapmyvisitors-map-container');if(!m||!box)return;zoomed=true;
     a.removeAttribute('href');a.removeAttribute('target');a.removeAttribute('title');a.setAttribute('role','img');a.setAttribute('aria-label','Map of recent visitor locations');
-    a.addEventListener('click',e=>e.preventDefault());
+    slot.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);
     let z=1,x=0,y=0;const MAX=4;
     const ctl=document.createElement('div');ctl.className='zc';ctl.innerHTML='<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';slot.append(ctl);
     const [bi,bo]=ctl.children;
