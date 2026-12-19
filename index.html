@@ -471,7 +471,9 @@ details p{margin:0 0 16px;color:var(--mute)}
 .lg{display:flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%}
 .mcount{margin-left:auto;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
 #mapSlot .mapmyvisitors-visitors,#mapSlot .mapmyvisitors-date{display:none!important}
-#mapSlot img{max-width:100%;height:auto;display:block;margin:0 auto}
+#mapSlot .fb{display:grid;justify-items:center;gap:12px;padding:28px 18px 30px}
+#mapSlot .fb img{width:min(100%,760px);height:auto;display:block;border-radius:12px;image-rendering:auto}
+#mapSlot .fb p{margin:0;color:#a9b8b0;font-size:13px;text-align:center;max-width:60ch}
 #mapSlot{min-height:clamp(220px,42vw,460px)}
 .mapph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#cfd6d2;background:radial-gradient(circle at 1px 1px,#1d3328 1px,transparent 0) 0 0/18px 18px,#0b0b10}
 .mapph b{display:block;color:#fff;font:600 20px "Space Grotesk",sans-serif;margin-bottom:6px}
@@ -820,14 +822,15 @@ const ctab=()=>{const q=$('csearch').value.trim().toLowerCase();let m=0,shown=0;
 $('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('codes').scrollIntoView()};ctab();
 {const slot=$('mapSlot'),ph=$('mapph'),ID='kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI',
   SRC='https://mapmyvisitors.com/map.js?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=e9f5ee&w=a';
-  const done=()=>{const a=slot.querySelector('a[href*="mapmyvisitors.com/web/"]');if(!a)return false;ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');
+  const done=()=>{const a=slot.querySelector('a#mapmyvisitors-widget,a.mapmyvisitors-map-control');if(!a)return false;slot.querySelector('.fb')?.remove();ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');
     const v=slot.querySelector('.mapmyvisitors-visitors');if(v&&v.textContent.trim())$('mcount').textContent=v.textContent.trim().split('\n')[0];return true};
-  const fallback=()=>{if(done())return;slot.querySelector('#mapmyvisitors')?.remove();
-    const img=new Image();img.alt='Visitor map';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b';
-    img.onload=()=>{slot.append(img);ph.hidden=true};
-    img.onerror=()=>{$('mapmsg').textContent='Your browser blocked the map, often an ad blocker. Open Full stats to see visitor numbers.';ph.querySelector('b').textContent='Map unavailable here'}};
+  let fbOn=false;
+  const fallback=()=>{if(done()||fbOn)return;fbOn=true;
+    const img=new Image();img.alt='Visitor map snapshot';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=e9f5ee';
+    img.onload=()=>{if(done())return;const f=document.createElement('div');f.className='fb';f.append(img);const n=document.createElement('p');n.textContent='Showing a snapshot. Your browser blocked the live map, often tracking protection or an ad blocker. Visits are still counted.';f.append(n);slot.append(f);ph.hidden=true};
+    img.onerror=()=>{$('mapmsg').textContent='Your browser blocked the map, often an ad blocker or tracking protection. Open Full stats to see visitor numbers.';ph.querySelector('b').textContent='Map unavailable here'}};
   const load=()=>{if(slot.querySelector('#mapmyvisitors'))return;const sc=document.createElement('script');sc.id='mapmyvisitors';sc.async=true;sc.src=SRC;sc.onerror=fallback;slot.append(sc);
-    const mo=new MutationObserver(()=>{if(done())mo.disconnect()});mo.observe(slot,{childList:true,subtree:true});setTimeout(()=>{mo.disconnect();if(!done())fallback()},12000)};
+    const mo=new MutationObserver(()=>{if(done())mo.disconnect()});mo.observe(slot,{childList:true,subtree:true});setTimeout(()=>{if(!done())fallback()},15000);setTimeout(()=>mo.disconnect(),60000)};
   if(document.readyState==='complete')setTimeout(load,300);else addEventListener('load',()=>setTimeout(load,300),{once:true})}
 {const tick=()=>{$('clock').textContent=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date())};tick();setInterval(tick,15000);$('tz').addEventListener('change',tick)}
 {let th='auto';try{th=localStorage.getItem('cl-theme')||'auto'}catch{}
