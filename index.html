@@ -459,13 +459,23 @@ details p{margin:0 0 16px;color:var(--mute)}
 .vis{background:var(--mist);padding:56px 0}
 .vis .head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
 .vis .head p{margin:0}
-.map{border-radius:18px;overflow:hidden;background:#0b0b10;position:relative;min-height:240px}
+.map{border-radius:18px;overflow:hidden;background:#f3f8f5;border:1px solid #d6e6dc;position:relative;min-height:240px}
+#mapSlot{position:relative}
+#mapSlot .mapmyvisitors-map-container{background:#f3f8f5!important;overflow:hidden;position:relative;touch-action:pan-y}
+#mapSlot a#mapmyvisitors-widget{cursor:default}
+#mapSlot .mapmyvisitors-map{transform-origin:0 0;transition:transform .25s ease-out;will-change:transform}
+#mapSlot.zoomed .mapmyvisitors-map-container{cursor:grab;touch-action:none}#mapSlot.dragging .mapmyvisitors-map-container{cursor:grabbing}#mapSlot.dragging .mapmyvisitors-map{transition:none}
+.zc{position:absolute;left:8px;bottom:8px;z-index:3;display:grid;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
+.zc button{width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:0;justify-content:center;background:#fff;color:#0b0b10;font:600 20px/1 Inter,sans-serif}
+.zc button+button{border-top:1px solid #e4e7ea}
+.zc button:disabled{color:#b9c0bc;cursor:default}
+@media (hover:hover) and (pointer:fine){.zc button:not(:disabled):hover{background:#eafaf2}}
 #mapSlot{width:100%}
 #mapSlot a,#mapSlot .mapmyvisitors-map-control{width:100%!important;max-width:100%}
 #mapSlot .mapmyvisitors-map,#mapSlot .mapmyvisitors-map-container{max-width:100%}
 .mapph[hidden]{display:none}
-.mapbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 18px;border-bottom:1px solid #1f3328;color:#cfd6d2;font-size:13px;position:relative;z-index:1}
-.live{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600}
+.mapbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 18px;border-bottom:1px solid #d6e6dc;color:#3f4a45;font-size:13px;position:relative;z-index:1;background:#fff}
+.live{display:flex;align-items:center;gap:8px;color:#0b0b10;font-weight:600}
 .live i{width:8px;height:8px;border-radius:50%;background:#00a862;position:relative}
 .live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#00a862;animation:pulse 2s ease-out infinite}
 .lg{display:flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%}
@@ -473,10 +483,10 @@ details p{margin:0 0 16px;color:var(--mute)}
 #mapSlot .mapmyvisitors-visitors,#mapSlot .mapmyvisitors-date{display:none!important}
 #mapSlot .fb{display:grid;justify-items:center;gap:12px;padding:28px 18px 30px}
 #mapSlot .fb img{width:min(100%,760px);height:auto;display:block;border-radius:12px;image-rendering:auto}
-#mapSlot .fb p{margin:0;color:#a9b8b0;font-size:13px;text-align:center;max-width:60ch}
+#mapSlot .fb p{margin:0;color:#5b5f6b;font-size:13px;text-align:center;max-width:60ch}
 #mapSlot{min-height:clamp(220px,42vw,460px)}
-.mapph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#cfd6d2;background:radial-gradient(circle at 1px 1px,#1d3328 1px,transparent 0) 0 0/18px 18px,#0b0b10}
-.mapph b{display:block;color:#fff;font:600 20px "Space Grotesk",sans-serif;margin-bottom:6px}
+.mapph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#5b5f6b;background:radial-gradient(circle at 1px 1px,#cfe3d6 1px,transparent 0) 0 0/18px 18px,#f3f8f5}
+.mapph b{display:block;color:#0b0b10;font:600 20px "Space Grotesk",sans-serif;margin-bottom:6px}
 .mapph p{margin:0 auto;max-width:44ch;font-size:15px}
 .vnote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
 .vnote div{background:var(--bg);border-radius:14px;padding:16px}
@@ -484,18 +494,18 @@ details p{margin:0 0 16px;color:var(--mute)}
 @media(max-width:700px){.vnote{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="vis" id="visitors"><div class="w">
-  <div class="head" data-r><div><h2>Visitor map &amp; stats</h2><p class="lead" style="margin:0">Where people are checking their cases from, live. Green dots are recent visits.</p></div><a class="btn" id="statsLink" href="https://mapmyvisitors.com/web/1ca50" target="_blank" rel="noopener">Full stats</a></div>
+  <div class="head" data-r><div><h2>Visitor map &amp; stats</h2><p class="lead" style="margin:0">Where people are checking their cases from, live. Use + and – or drag to explore.</p></div></div>
   <div class="map" data-r>
-    <div class="mapbar"><span class="live"><i></i>Live</span><span class="lg"><i style="background:#00a862"></i>Earlier visits</span><span class="lg"><i style="background:#7ce3b1"></i>New visits</span></div>
+    <div class="mapbar"><span class="live"><i></i>Live</span><span class="lg"><i style="background:#34d399"></i>Earlier visits</span><span class="lg"><i style="background:#f97316"></i>New visits</span></div>
     <div id="mapSlot">
-      <noscript><a href="https://mapmyvisitors.com/web/1ca50" title="Visit tracker"><img src="https://mapmyvisitors.com/map.png?d=kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI&cl=ffffff" alt="Visitor map"></a></noscript>
+      <noscript><img src="https://mapmyvisitors.com/map.png?d=kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI&cl=1d3a2b&co=f3f8f5&ct=f3f8f5" alt="Visitor map" style="width:100%;height:auto"></noscript>
     </div>
     <div class="mapph" id="mapph"><div><b>Loading the live map…</b><p id="mapmsg">Visitor locations appear here in a moment.</p></div></div>
   </div>
   <div class="vnote" data-rs>
     <div><b>Anonymous</b><span>The map shows rough city locations only, never names or case details.</span></div>
     <div><b>Separate from your case</b><span>Visit counting runs apart from the analyzer, which never sends your case data.</span></div>
-    <div><b>Open numbers</b><span>Anyone can see the full public stats page with daily and monthly totals.</span></div>
+    <div><b>Never slows the page</b><span>The map loads after everything else, so CaseLens stays fast.</span></div>
   </div>
 </div></section>
 
@@ -821,11 +831,28 @@ const ctab=()=>{const q=$('csearch').value.trim().toLowerCase();let m=0,shown=0;
   if(!m)$('ccount').textContent='No code matches that search.'};
 $('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('codes').scrollIntoView()};ctab();
 {const slot=$('mapSlot'),ph=$('mapph'),ID='kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI',
-  SRC='https://mapmyvisitors.com/map.js?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=e9f5ee&w=a';
-  const done=()=>{const a=slot.querySelector('a#mapmyvisitors-widget,a.mapmyvisitors-map-control');if(!a)return false;slot.querySelector('.fb')?.remove();ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');return true};
+  SRC='https://mapmyvisitors.com/map.js?d='+ID+'&cl=1d3a2b&co=f3f8f5&cmo=34d399&cmn=f97316&ct=f3f8f5&w=a';
+  const done=()=>{const a=slot.querySelector('a#mapmyvisitors-widget,a.mapmyvisitors-map-control');if(!a)return false;slot.querySelector('.fb')?.remove();ph.hidden=true;setupZoom(a);return true};
+  let zoomed=false;
+  const setupZoom=a=>{if(zoomed)return;const m=a.querySelector('.mapmyvisitors-map'),box=a.querySelector('.mapmyvisitors-map-container');if(!m||!box)return;zoomed=true;
+    a.removeAttribute('href');a.removeAttribute('target');a.removeAttribute('title');a.setAttribute('role','img');a.setAttribute('aria-label','Map of recent visitor locations');
+    a.addEventListener('click',e=>e.preventDefault());
+    let z=1,x=0,y=0;const MAX=4;
+    const ctl=document.createElement('div');ctl.className='zc';ctl.innerHTML='<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';slot.append(ctl);
+    const [bi,bo]=ctl.children;
+    const clamp=()=>{const W=box.clientWidth,H=box.clientHeight;x=Math.min(0,Math.max(W-W*z,x));y=Math.min(0,Math.max(H-H*z,y))};
+    const apply=()=>{clamp();m.style.transform=`translate(${x}px,${y}px) scale(${z})`;slot.classList.toggle('zoomed',z>1);bi.disabled=z>=MAX;bo.disabled=z<=1};
+    const zoomTo=(nz,cx,cy)=>{nz=Math.max(1,Math.min(MAX,nz));const W=box.clientWidth,H=box.clientHeight;cx??=W/2;cy??=H/2;x=cx-(cx-x)*nz/z;y=cy-(cy-y)*nz/z;z=nz;apply()};
+    bi.onclick=()=>zoomTo(z*1.6);bo.onclick=()=>zoomTo(z/1.6);
+    box.addEventListener('dblclick',e=>{const r=box.getBoundingClientRect();zoomTo(z*1.6,e.clientX-r.left,e.clientY-r.top)});
+    let drag=null;
+    box.addEventListener('pointerdown',e=>{if(z<=1)return;drag={px:e.clientX,py:e.clientY,x,y};box.setPointerCapture(e.pointerId);slot.classList.add('dragging')});
+    box.addEventListener('pointermove',e=>{if(!drag)return;x=drag.x+e.clientX-drag.px;y=drag.y+e.clientY-drag.py;apply()});
+    const end=()=>{drag=null;slot.classList.remove('dragging')};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+    addEventListener('resize',apply,{passive:true});apply()};
   let fbOn=false;
   const fallback=()=>{if(done()||fbOn)return;fbOn=true;
-    const img=new Image();img.alt='Visitor map snapshot';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=0b0b10';
+    const img=new Image();img.alt='Visitor map snapshot';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b&co=f3f8f5&cmo=34d399&cmn=f97316&ct=f3f8f5';
     img.onload=()=>{if(done())return;const f=document.createElement('div');f.className='fb';f.append(img);const n=document.createElement('p');n.textContent='Showing a snapshot. Your browser blocked the live map, often tracking protection or an ad blocker. Visits are still counted.';f.append(n);slot.append(f);ph.hidden=true};
     img.onerror=()=>{$('mapmsg').textContent='Your browser blocked the map, often an ad blocker or tracking protection. Open Full stats to see visitor numbers.';ph.querySelector('b').textContent='Map unavailable here'}};
   const load=()=>{if(slot.querySelector('#mapmyvisitors'))return;const sc=document.createElement('script');sc.id='mapmyvisitors';sc.async=true;sc.src=SRC;sc.onerror=fallback;slot.append(sc);
