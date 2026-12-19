@@ -486,7 +486,7 @@ details p{margin:0 0 16px;color:var(--mute)}
 <section class="vis" id="visitors"><div class="w">
   <div class="head" data-r><div><h2>Visitor map &amp; stats</h2><p class="lead" style="margin:0">Where people are checking their cases from, live. Green dots are recent visits.</p></div><a class="btn" id="statsLink" href="https://mapmyvisitors.com/web/1ca50" target="_blank" rel="noopener">Full stats</a></div>
   <div class="map" data-r>
-    <div class="mapbar"><span class="live"><i></i>Live</span><span class="lg"><i style="background:#00a862"></i>Earlier visits</span><span class="lg"><i style="background:#7ce3b1"></i>New visits</span><span class="mcount" id="mcount"></span></div>
+    <div class="mapbar"><span class="live"><i></i>Live</span><span class="lg"><i style="background:#00a862"></i>Earlier visits</span><span class="lg"><i style="background:#7ce3b1"></i>New visits</span></div>
     <div id="mapSlot">
       <noscript><a href="https://mapmyvisitors.com/web/1ca50" title="Visit tracker"><img src="https://mapmyvisitors.com/map.png?d=kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI&cl=ffffff" alt="Visitor map"></a></noscript>
     </div>
@@ -822,11 +822,10 @@ const ctab=()=>{const q=$('csearch').value.trim().toLowerCase();let m=0,shown=0;
 $('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('codes').scrollIntoView()};ctab();
 {const slot=$('mapSlot'),ph=$('mapph'),ID='kvvtW8iPW-Vu3oQay9ub5C04I60SpWpuRmsPALrLrnI',
   SRC='https://mapmyvisitors.com/map.js?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=e9f5ee&w=a';
-  const done=()=>{const a=slot.querySelector('a#mapmyvisitors-widget,a.mapmyvisitors-map-control');if(!a)return false;slot.querySelector('.fb')?.remove();ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');
-    const v=slot.querySelector('.mapmyvisitors-visitors');if(v&&v.textContent.trim())$('mcount').textContent=v.textContent.trim().split('\n')[0];return true};
+  const done=()=>{const a=slot.querySelector('a#mapmyvisitors-widget,a.mapmyvisitors-map-control');if(!a)return false;slot.querySelector('.fb')?.remove();ph.hidden=true;$('statsLink').href=a.href.replace(/^http:/,'https:');return true};
   let fbOn=false;
   const fallback=()=>{if(done()||fbOn)return;fbOn=true;
-    const img=new Image();img.alt='Visitor map snapshot';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=e9f5ee';
+    const img=new Image();img.alt='Visitor map snapshot';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b&co=0b0b10&cmo=00a862&cmn=7ce3b1&ct=0b0b10';
     img.onload=()=>{if(done())return;const f=document.createElement('div');f.className='fb';f.append(img);const n=document.createElement('p');n.textContent='Showing a snapshot. Your browser blocked the live map, often tracking protection or an ad blocker. Visits are still counted.';f.append(n);slot.append(f);ph.hidden=true};
     img.onerror=()=>{$('mapmsg').textContent='Your browser blocked the map, often an ad blocker or tracking protection. Open Full stats to see visitor numbers.';ph.querySelector('b').textContent='Map unavailable here'}};
   const load=()=>{if(slot.querySelector('#mapmyvisitors'))return;const sc=document.createElement('script');sc.id='mapmyvisitors';sc.async=true;sc.src=SRC;sc.onerror=fallback;slot.append(sc);
