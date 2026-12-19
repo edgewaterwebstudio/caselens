@@ -463,8 +463,9 @@ details p{margin:0 0 16px;color:var(--mute)}
 #mapSlot{position:relative}
 #mapSlot .mapmyvisitors-map-container{background:#f3f8f5!important;overflow:hidden;position:relative;touch-action:pan-y}
 #mapSlot a#mapmyvisitors-widget{cursor:default;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
-#mapSlot .mapmyvisitors-map{transform-origin:0 0;transition:transform .25s ease-out;background-size:100% 100%!important;background-repeat:no-repeat!important}
-#mapSlot.zoomed .mapmyvisitors-map-container{cursor:grab;touch-action:none}#mapSlot.dragging .mapmyvisitors-map-container{cursor:grabbing}#mapSlot.dragging .mapmyvisitors-map{transition:none}
+#mapSlot .mapmyvisitors-map.vec{background-image:none!important}
+#mapSlot svg{display:block;overflow:hidden}
+#mapSlot.zoomed .mapmyvisitors-map-container{cursor:grab;touch-action:none}#mapSlot.dragging .mapmyvisitors-map-container{cursor:grabbing}
 .zc{position:absolute;left:8px;bottom:8px;z-index:3;display:grid;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
 .zc button{width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:0;justify-content:center;background:#fff;color:#0b0b10;font:600 20px/1 Inter,sans-serif}
 .zc button+button{border-top:1px solid #e4e7ea}
@@ -834,24 +835,33 @@ $('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('c
   SRC='https://mapmyvisitors.com/map.js?d='+ID+'&cl=1d3a2b&co=f3f8f5&cmo=34d399&cmn=f97316&ct=f3f8f5&w=a';
   const done=()=>{const a=slot.querySelector('a#mapmyvisitors-widget,a.mapmyvisitors-map-control');if(!a)return false;slot.querySelector('.fb')?.remove();ph.hidden=true;setupZoom(a);return true};
   let zoomed=false;
-  const setupZoom=a=>{if(zoomed)return;const m=a.querySelector('.mapmyvisitors-map'),box=a.querySelector('.mapmyvisitors-map-container');if(!m||!box)return;zoomed=true;
-    a.removeAttribute('href');a.removeAttribute('target');a.removeAttribute('title');a.draggable=false;slot.addEventListener('dragstart',e=>e.preventDefault(),true);a.setAttribute('role','img');a.setAttribute('aria-label','Map of recent visitor locations');
-    slot.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);
-    let z=1,x=0,y=0;const MAX=4;
+  const setupZoom=a=>{if(zoomed)return;const m=a.querySelector('.mapmyvisitors-map'),box=a.querySelector('.mapmyvisitors-map-container'),svg=a.querySelector('svg');if(!m||!box||!svg)return;zoomed=true;
+    a.removeAttribute('href');a.removeAttribute('target');a.removeAttribute('title');a.draggable=false;a.setAttribute('role','img');a.setAttribute('aria-label','Map of recent visitor locations');
+    slot.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);slot.addEventListener('dragstart',e=>e.preventDefault(),true);
+    const NS='http://www.w3.org/2000/svg',W=()=>+svg.getAttribute('width')||box.clientWidth,H=()=>+svg.getAttribute('height')||box.clientHeight;
+    // Draw countries as vectors in the widget's own map group, so they stay sharp at any zoom
+    const regions=[...svg.children].find(n=>n.tagName==='g'&&/scale/.test(n.getAttribute('transform')||''));
+    if(regions)fetch('world-map.json').then(r=>r.ok?r.json():Promise.reject()).then(list=>{const f=document.createDocumentFragment();for(const d of list){const pth=document.createElementNS(NS,'path');pth.setAttribute('d',d);pth.setAttribute('fill','#1d3a2b');pth.setAttribute('stroke','#f3f8f5');pth.setAttribute('stroke-width','.6');pth.setAttribute('vector-effect','non-scaling-stroke');f.append(pth)}regions.append(f);m.classList.add('vec')}).catch(()=>{});
+    let z=1,x=0,y=0,cz=1,cx=0,cy=0,raf=0;const MAX=6;
     const ctl=document.createElement('div');ctl.className='zc';ctl.innerHTML='<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';slot.append(ctl);
     const [bi,bo]=ctl.children;
-    const clamp=()=>{const W=box.clientWidth,H=box.clientHeight;x=Math.min(0,Math.max(W-W*z,x));y=Math.min(0,Math.max(H-H*z,y))};
-    let bgW=0,bgT;const sharpen=()=>{clearTimeout(bgT);bgT=setTimeout(()=>{const cur=getComputedStyle(m).backgroundImage.match(/url\("?([^")]+)"?\)/);if(!cur)return;const want=Math.min(4200,Math.ceil(m.offsetWidth*z*(devicePixelRatio||1)/100)*100);if(want<=bgW||want<=m.offsetWidth)return;const url=cur[1].replace(/bg-w_\d+/,'bg-w_'+want);const im=new Image();im.onload=()=>{bgW=want;m.style.setProperty('background-image',`url("${url}")`,'important')};im.src=url},180)};
-    const dots=[...a.querySelectorAll('circle')].map(c=>[c,+c.getAttribute('r')||4]);
-    const apply=()=>{clamp();m.style.transform=`translate(${x}px,${y}px) scale(${z})`;dots.forEach(([c,r0])=>c.setAttribute('r',(r0/Math.pow(z,.7)).toFixed(2)));slot.classList.toggle('zoomed',z>1);bi.disabled=z>=MAX;bo.disabled=z<=1;if(z>1)sharpen()};
-    const zoomTo=(nz,cx,cy)=>{nz=Math.max(1,Math.min(MAX,nz));const W=box.clientWidth,H=box.clientHeight;cx??=W/2;cy??=H/2;x=cx-(cx-x)*nz/z;y=cy-(cy-y)*nz/z;z=nz;apply()};
+    const dots=()=>svg.querySelectorAll('circle');
+    const draw=()=>{const w=W(),h=H();svg.setAttribute('viewBox',`${-cx/cz} ${-cy/cz} ${w/cz} ${h/cz}`);const k=Math.pow(cz,.7);dots().forEach(c=>{const r0=+(c.dataset.r0??=c.getAttribute('r')||4);c.setAttribute('r',(r0/k).toFixed(2));c.setAttribute('stroke-width',(.5/cz*k).toFixed(3))})};
+    const clamp=()=>{const w=W(),h=H();x=Math.min(0,Math.max(w-w*z,x));y=Math.min(0,Math.max(h-h*z,y))};
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const apply=(instant)=>{clamp();slot.classList.toggle('zoomed',z>1);bi.disabled=z>=MAX;bo.disabled=z<=1;cancelAnimationFrame(raf);
+      if(instant||reduce){cz=z;cx=x;cy=y;draw();return}
+      const s=[cz,cx,cy],t0=performance.now(),D=260;const step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);cz=s[0]+(z-s[0])*e;cx=s[1]+(x-s[1])*e;cy=s[2]+(y-s[2])*e;draw();if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+    const zoomTo=(nz,px,py)=>{nz=Math.max(1,Math.min(MAX,nz));px??=W()/2;py??=H()/2;x=px-(px-x)*nz/z;y=py-(py-y)*nz/z;z=nz;apply()};
     bi.onclick=()=>zoomTo(z*1.6);bo.onclick=()=>zoomTo(z/1.6);
-    box.addEventListener('dblclick',e=>{const r=box.getBoundingClientRect();zoomTo(z*1.6,e.clientX-r.left,e.clientY-r.top)});
+    const pt=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*W()/r.width,(e.clientY-r.top)*H()/r.height]};
+    box.addEventListener('dblclick',e=>zoomTo(z*1.6,...pt(e)));
     let drag=null;
-    box.addEventListener('pointerdown',e=>{if(z<=1)return;e.preventDefault();drag={px:e.clientX,py:e.clientY,x,y};box.setPointerCapture(e.pointerId);slot.classList.add('dragging')});
-    box.addEventListener('pointermove',e=>{if(!drag)return;x=drag.x+e.clientX-drag.px;y=drag.y+e.clientY-drag.py;apply()});
+    box.addEventListener('pointerdown',e=>{if(z<=1)return;e.preventDefault();const r=svg.getBoundingClientRect();drag={px:e.clientX,py:e.clientY,x,y,s:W()/r.width};box.setPointerCapture(e.pointerId);slot.classList.add('dragging')});
+    box.addEventListener('pointermove',e=>{if(!drag)return;x=drag.x+(e.clientX-drag.px)*drag.s;y=drag.y+(e.clientY-drag.py)*drag.s;apply(true)});
     const end=()=>{drag=null;slot.classList.remove('dragging')};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
-    addEventListener('resize',apply,{passive:true});apply()};
+    new MutationObserver(()=>{if(cz>1)draw()}).observe(svg,{childList:true,subtree:true,attributeFilter:['cx','cy']});
+    addEventListener('resize',()=>apply(true),{passive:true});apply(true)};
   let fbOn=false;
   const fallback=()=>{if(done()||fbOn)return;fbOn=true;
     const img=new Image();img.alt='Visitor map snapshot';img.src='https://mapmyvisitors.com/map.png?d='+ID+'&cl=1d3a2b&co=f3f8f5&cmo=34d399&cmn=f97316&ct=f3f8f5';
