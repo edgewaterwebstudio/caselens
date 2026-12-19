@@ -835,7 +835,7 @@ $('csearch').oninput=ctab;$('call').onclick=()=>{call=!call;ctab();if(!call)$('c
   SRC='https://mapmyvisitors.com/map.js?d='+ID+'&cl=1d3a2b&co=f3f8f5&cmo=34d399&cmn=f97316&ct=f3f8f5&w=a';
   const done=()=>{const a=slot.querySelector('a#mapmyvisitors-widget,a.mapmyvisitors-map-control');if(!a)return false;slot.querySelector('.fb')?.remove();ph.hidden=true;setupZoom(a);return true};
   let zoomed=false;
-  const setupZoom=a=>{if(zoomed)return;const m=a.querySelector('.mapmyvisitors-map'),box=a.querySelector('.mapmyvisitors-map-container'),svg=a.querySelector('svg');if(!m||!box||!svg)return;zoomed=true;
+  const setupZoom=a=>{if(zoomed)return;const m=a.querySelector('.mapmyvisitors-map'),box=a.querySelector('.mapmyvisitors-map-container'),svg=a.querySelector('svg');if(!m||!box||!svg){if((a._t=(a._t||0)+1)<100)setTimeout(()=>setupZoom(a),200);return}zoomed=true;
     a.removeAttribute('href');a.removeAttribute('target');a.removeAttribute('title');a.draggable=false;a.setAttribute('role','img');a.setAttribute('aria-label','Map of recent visitor locations');
     slot.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);slot.addEventListener('dragstart',e=>e.preventDefault(),true);
     const NS='http://www.w3.org/2000/svg',W=()=>+svg.getAttribute('width')||box.clientWidth,H=()=>+svg.getAttribute('height')||box.clientHeight;
